@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research Policy Navigator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a briefing for a higher-education council's executive committee, short and factual
+   IDEA a league table per national priority: where the Council stands among the UAE's research leaders
+   PICTURE one row per priority: Council papers as a bar split by university, leader, share, focus; opens to a drill-down
+   COLOUR Council bronze #a48a5f for Council, navy #2f507d for peers, green lead, red catch up
+   TYPE Inter 800 titles and figures, Inter 400 text
+   LAYOUT laptop: insights, priority rows, drill-down in two columns; phone: one column */
+:root{color-scheme:light dark;
+--canvas:light-dark(#f7f6f3,#0f1218);--bg:light-dark(#ffffff,#181c24);--paper:light-dark(#fcfbf9,#1d222b);
+--ink:light-dark(#162034,#eef1f6);--text:light-dark(#33363d,#d9dce3);--muted:light-dark(#62666f,#a3a8b3);
+--line:light-dark(#e8e7e2,#2c323d);--rule:light-dark(#e6dcc0,#4a4230);--track:light-dark(#eef0f4,#2a303b);
+--bronze:light-dark(#a48a5f,#c9ad7a);--bronze-strong:light-dark(#7d6538,#e3c992);--bronze-soft:light-dark(#f4ead6,#3a3222);
+--navy:light-dark(#1d2b45,#0b1020);--bar:light-dark(#9fb0c8,#4f6687);--gold:#c9a358;
+--red:light-dark(#b8434f,#ef8a92);--red-soft:light-dark(#f8dedd,#4a2629);--green:light-dark(#3f6e53,#9fd3b0);--green-soft:light-dark(#e3efe7,#1f3a29);
+--amber:light-dark(#8f6418,#e3b65f);--amber-soft:light-dark(#f6e6c8,#3d321a);--grey:light-dark(#5b6472,#b3bed2);--grey-soft:light-dark(#eceef2,#28303d);
+--shadow:0 1px 2px rgba(22,32,52,.05),0 6px 20px rgba(22,32,52,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--canvas);color:var(--text);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--ink);margin:0;line-height:1.15;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(30px,3.4vw,42px);font-weight:800}
+h2{font-size:22px;font-weight:800}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+.top{background:var(--bg);border-bottom:3px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.wm{font-weight:800;color:var(--ink);font-size:17px;letter-spacing:-.01em}
+.top .tag{margin-left:auto;font-size:13px;color:var(--muted)}
+.banner{background:var(--amber-soft);color:var(--amber);font-size:14px}
+.banner .wrap{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.banner b{color:inherit}
+.banner.real{background:var(--green-soft);color:var(--green)}
+.filebtn{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:7px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;min-height:40px}
+.head{padding:28px 0 6px}
+.lede{font-size:18px;margin-top:10px;max-width:72ch}
+.ainote{margin-top:10px;font-size:14px;color:var(--muted)}
+.ainote b{color:var(--ink);font-weight:600}
+.sec{margin-top:34px}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:6px 20px;flex-wrap:wrap;margin-bottom:12px}
+.sechead p{font-size:14.5px;color:var(--muted);max-width:70ch}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.find{padding:16px 18px}
+.find .big{display:block;font-size:clamp(28px,3vw,36px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.find.good .big{color:var(--green)}.find.risk .big{color:var(--red)}.find.sh .big{color:var(--bronze-strong)}
+.find p{font-size:15.5px;margin-top:4px}
+.find p b{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:13px;font-weight:600;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.c,td.c{text-align:center}
+td b{color:var(--ink)}
+.sub{font-size:13px;color:var(--muted)}
+.score{padding:4px 8px}
+.rank{display:inline-block;min-width:4.4em;font-weight:700;font-size:14px;padding:4px 8px;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r1{background:var(--green-soft);color:var(--green)}
+.r2{background:var(--grey-soft);color:var(--ink)}
+.r3{background:var(--red-soft);color:var(--red)}
+.rna{color:var(--muted);font-weight:400}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.c-lead{background:var(--green-soft);color:var(--green)}
+.c-catch{background:var(--red-soft);color:var(--red)}
+.mark{font-size:12.5px;font-weight:600;color:var(--bronze-strong);background:var(--bronze-soft);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:42px}
+.tabs button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tabs button:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panel{padding:14px 16px}
+.panel h3{font-size:15px}
+.panel .pr{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.panel .pr b{color:var(--bronze-strong)}
+.brow{display:grid;grid-template-columns:76px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.brow .nm{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .tr{height:12px;background:var(--track);border-radius:3px;overflow:hidden}
+.brow .tr i{display:block;height:100%;background:var(--bar);border-radius:3px}
+.brow .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.brow.sh .nm{color:var(--bronze-strong);font-weight:700}
+.brow.sh .tr i{background:var(--bronze)}
+.brow.sh .v{font-weight:700}
+.brow.na .tr{background:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:10px 0 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.col{padding:16px 18px}
+.col h3{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.col>p{font-size:14px;color:var(--muted);margin-bottom:6px}
+.rec{border-top:1px solid var(--line);padding:12px 0}
+.rec .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rec .t b{color:var(--ink);font-size:16px}
+.rec .t span{font-size:13.5px;color:var(--muted);white-space:nowrap}
+.rec .a{margin-top:4px;font-size:15px}
+.rec .a b{color:var(--ink)}
+.rec .w{font-size:13.5px;color:var(--muted);margin-top:3px}
+.decs{padding:6px 18px;margin-top:14px}
+.dec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dec:last-child{border-bottom:0}
+.dec b{color:var(--ink);display:block;line-height:1.3}
+.dec span{font-size:13.5px;color:var(--muted);display:block;margin-top:2px}
+select{font:inherit;font-size:16px;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+select.s-approved{border-color:var(--green);color:var(--green)}
+select.s-work{border-color:var(--amber);color:var(--amber)}
+select.s-not{color:var(--muted)}
+.savenote{font-size:13px;color:var(--muted);margin:6px 0 0}
+details.fold{margin-top:14px}
+details.fold>summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h2{font-size:19px}
+details.fold>summary span{font-size:14px;color:var(--muted)}
+details.fold>summary:focus-visible{outline:2px solid var(--bronze)}
+.caret{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;flex:none;transition:transform .15s}
+details[open]>summary .caret{transform:rotate(180deg)}
+.foldbody{padding:0 18px 18px}
+.foldbody h3{margin:16px 0 6px}
+dl{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr);gap:8px 16px;margin:6px 0 0;font-size:14.5px}
+dt{font-weight:600;color:var(--ink)}
+dd{margin:0}
+.foot{font-size:13px;color:var(--muted);padding:26px 0 110px}
+.ask{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:99px;border:1px solid var(--gold);background:var(--navy);color:#fff;font:inherit;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(22,32,52,.28);cursor:pointer;min-height:48px}
+.ask svg,.chathead svg{width:18px;height:18px;stroke:#e2c58a;fill:none;stroke-width:1.7;stroke-linejoin:round}
+.chat{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:45;width:min(420px,calc(100vw - 32px));height:min(600px,calc(100vh - 36px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 48px rgba(22,32,52,.3);overflow:hidden}
+.chathead{background:var(--navy);color:#fff;padding:12px 10px 12px 14px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--gold)}
+.chathead div{flex:1}
+.chathead b{display:block;font-size:15px}
+.chathead small{font-size:12.5px;color:#c3cbda}
+.x{width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--canvas)}
+.msg{max-width:90%;padding:9px 12px;border-radius:10px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--bronze);color:#fff}
+.msg.b{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.msg small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0;border-top:1px solid var(--line)}
+.chips button{font:inherit;font-size:13.5px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:36px}
+.cform{display:flex;gap:8px;padding:10px 14px 6px}
+.cform input{flex:1;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cform button{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--bronze);background:var(--bronze);color:#fff;cursor:pointer;min-height:44px}
+.cnote{font-size:12.5px;color:var(--muted);padding:0 14px 12px;margin:0}
+.prio{padding:4px 18px}
+.ulegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);padding:14px 0 2px}
+.ulegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.phead,.psum{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.2fr) minmax(150px,1fr) 96px 100px 22px;gap:6px 18px;align-items:center}
+.phead{font-size:13px;font-weight:600;color:var(--muted);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.phead .n{text-align:right}.phead .c{text-align:center}
+details.p{border-bottom:1px solid var(--line)}
+details.p:last-child{border-bottom:0}
+.psum{list-style:none;cursor:pointer;padding:14px 0}
+.psum::-webkit-details-marker{display:none}
+.psum:hover{background:var(--paper)}
+.psum:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+details[open]>.psum .caret{transform:rotate(180deg)}
+.pname b{color:var(--ink);font-size:16.5px;line-height:1.25}
+.ub .tot{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:5px;font-variant-numeric:tabular-nums}
+.ub .tot em{font-style:normal;font-weight:400;color:var(--muted)}
+.ubar{display:flex;height:20px;border-radius:4px;overflow:hidden;background:var(--track)}
+.ubar i{display:block;height:100%}
+.ubar i+i{border-left:2px solid var(--bg)}
+.parts{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.parts b{color:var(--ink);font-weight:600}
+.ldr b{display:block;color:var(--ink);font-size:14.5px;line-height:1.3}
+.ldr span{font-size:13px;color:var(--muted)}
+.shr{text-align:right;font-size:18px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.fc{text-align:center}
+.drill{padding:4px 0 20px;display:grid;gap:14px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:14.5px}
+.box h4{margin:0 0 10px;font-size:14.5px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.rk{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.rk span{display:block;font-size:12.5px;color:var(--muted)}
+.rk .rank{margin:4px 0}
+.big2{font-size:26px;font-weight:800;color:var(--ink);line-height:1}
+.box ul,.box ol{margin:0;padding-left:20px}
+.box li{margin:5px 0}
+.box li span{color:var(--muted)}
+.box table{font-size:14px}
+.box td,.box th{padding:7px 8px}
+.recs4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.recs4 h5{margin:0 0 4px;font-size:13.5px;color:var(--bronze-strong)}
+@media(max-width:980px){.phead{display:none}.psum{grid-template-columns:minmax(0,1fr) auto 22px;gap:10px 14px}.pname{grid-column:1}.fc{grid-column:2;grid-row:1}.caret{grid-column:3;grid-row:1}.ub{grid-column:1/-1}.ldr{grid-column:1}.shr{grid-column:2/-1;font-size:15px}.shr::before{content:"UAE share ";font-size:12.5px;font-weight:400;color:var(--muted)}.ldr b::before{content:"UAE leader: ";font-weight:400;color:var(--muted)}}
+@media(max-width:820px){.dgrid,.recs4{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.prio{padding:4px 12px}.rks{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.caret{transition:none}}
+@media(max-width:1000px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.finds,.duo{grid-template-columns:minmax(0,1fr)}.top .tag{margin-left:0}dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.panels{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}th,td{padding:8px 6px}.rank{min-width:0}.chat{left:0;right:0;bottom:0;width:100%;height:min(82vh,calc(100vh - 24px));border-radius:14px 14px 0 0}}
+</style></head><body>
+
+<header class="top"><div class="wrap">
+ <span class="wm">Research Policy Navigator</span>
+</div></header>
+<div class="banner" id="banner"><div class="wrap"><span id="bannerText"><b>Portfolio version.</b> Client name, logo, institutions and internal data removed. All figures are illustrative.</span></div></div>
+
+<main class="wrap">
+<section class="head">
+ <h1>Research Policy Navigator</h1>
+ <p class="lede">Where a regional higher-education council’s universities stand against the country’s leading research universities on the six national R&amp;D priorities, and where the council should focus.</p>
+ <p class="ainote"><b>How it works:</b> papers 2021–25 from OpenAlex → AI sorts them by national R&amp;D priority → the Council ranked against 8 UAE leaders on volume, citation quality and work with national bodies.</p>
+</section>
+
+<section class="sec">
+ <div class="sechead"><h2>Key insights</h2></div>
+ <div class="finds" id="finds"></div>
+</section>
+
+<section class="sec">
+ <div class="sechead"><h2>Where the Council stands, by priority</h2><p>Open a priority for its rankings, projects, national strategies and recommendations.</p></div>
+ <div class="card prio">
+  <div class="ulegend" id="ulegend"></div>
+  <div class="phead" aria-hidden="true"><span>Priority</span><span>Papers by Council universities, 2021–25</span><span>UAE leader by papers</span><span class="n">Council share of UAE</span><span class="c">Focus</span><span></span></div>
+  <div id="prios"></div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="sechead"><h2>Decisions for the committee</h2></div>
+ <div class="card decs" style="margin-top:0"><div id="decs"></div></div>
+ <p class="savenote" id="saveNote">Decisions are saved in this browser.</p>
+</section>
+
+<details class="card fold">
+ <summary><div><h2>Inside the Council</h2><span>Papers by Council university, and projects in the Council’s database.</span></div><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+ <div class="foldbody">
+  <h3>Papers 2021–25 by university</h3><div class="scroll"><table id="shT"></table></div>
+  <h3>Projects in the Council’s project database</h3><div class="scroll"><table id="projT"></table></div>
+  <p class="sub" style="margin-top:8px">University A submits no projects. Three smaller institutions have no OpenAlex profile, so their papers can’t be counted yet.</p>
+ </div>
+</details>
+
+<details class="card fold">
+ <summary><div><h2>How this works</h2><span>Sources, measures and the rules behind Lead and Catch up.</span></div><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+ <div class="foldbody"><dl>
+  <dt>Priorities</dt><dd>The six R&amp;D areas of the UAE Science, Technology and Innovation Policy. Each is defined by the research topics matched to its national strategies (AI-proposed, for Council review).</dd>
+  <dt>Papers</dt><dd>OpenAlex works 2021–2025 whose main topic falls in the priority. Council combined counts each paper once across the Council’s five universities.</dd>
+  <dt>Citation quality</dt><dd>Share of papers in the world’s top 10% most cited for their field and year. Not ranked below 50 papers.</dd>
+  <dt>National bodies</dt><dd>Share of papers with a government or company co-author. Not ranked below 50 papers.</dd>
+  <dt>Lead or Catch up</dt><dd>Lead: the Council ranks 1st or 2nd on papers and has at least 60% of the leader’s volume. Otherwise Catch up. The suggested action targets the Council’s weakest measure in that priority, and names the university that leads on it.</dd>
+  <dt>Peers</dt><dd>Eight leading national research universities, anonymised as Peer 1 to Peer 8.</dd>
+  <dt>Data</dt><dd id="dataNote"></dd>
+ </dl></div>
+</details>
+<p class="foot">Research Policy Navigator · prototype · Method sources: OpenAlex; the client’s research project database (anonymised); UAE Science, Technology and Innovation Policy (u.ae).</p>
+</main>
+
+<button class="ask" id="askBtn" type="button" aria-controls="chat" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Ask about this data</button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatT" hidden>
+ <div class="chathead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><div><b id="chatT">Ask about this data</b><small>Answers come from this page’s figures only</small></div><button class="x" id="chatX" type="button" aria-label="Close">×</button></div>
+ <div class="log" id="log" aria-live="polite"></div>
+ <div class="chips" id="chips"></div>
+ <form class="cform" id="cform"><input id="cin" maxlength="400" autocomplete="off" aria-label="Your question" placeholder="Type a question"><button id="csend" type="submit">Send</button></form>
+ <p class="cnote" id="cnote">Suggested questions answer from the page’s data. Typed questions go to Claude with the page’s figures.</p>
+</section>
+
+<script>
+{
+let BENCH={"sample": true, "institutions": {"U1": "University A", "U2": "University B", "U3": "University C", "U4": "University D", "U5": "University E", "P1": "Peer University 1", "P2": "Peer University 2", "P3": "Peer University 3", "P4": "Peer University 4", "P5": "Peer University 5", "P6": "Peer University 6", "P7": "Peer University 7", "P8": "Peer University 8"}, "priorities": {"energy": {"papers": {"P1": 1470, "P2": 2960, "P3": 663, "P4": 116, "P5": 475, "P6": 873, "P7": 75, "P8": 534, "U1": 1712, "U2": 588, "U3": 6, "U4": 10, "U5": 14, "COUNCIL": 2174, "UAE": 6245}, "top10": {"P1": 310, "P2": 957, "P3": 164, "P4": 18, "P5": 101, "P6": 192, "P7": 20, "P8": 101, "U1": 559, "U2": 206, "U3": 2, "U4": 3, "U5": 5, "COUNCIL": 569, "UAE": 1715}, "national": {"P1": 205, "P2": 424, "P3": 52, "P4": 6, "P5": 20, "P6": 94, "P7": 3, "P8": 33, "U1": 128, "U2": 36, "U3": 1, "U4": 1, "U5": 1, "COUNCIL": 197, "UAE": 604}}, "digital": {"papers": {"P1": 1121, "P2": 2346, "P3": 541, "P4": 542, "P5": 413, "P6": 785, "P7": 2381, "P8": 503, "U1": 1294, "U2": 328, "U3": 32, "U4": 9, "U5": 0, "COUNCIL": 1475, "UAE": 9297}, "top10": {"P1": 227, "P2": 627, "P3": 192, "P4": 73, "P5": 51, "P6": 134, "P7": 899, "P8": 56, "U1": 254, "U2": 63, "U3": 7, "U4": 2, "U5": 0, "COUNCIL": 421, "UAE": 2545}, "national": {"P1": 82, "P2": 235, "P3": 53, "P4": 75, "P5": 15, "P6": 68, "P7": 327, "P8": 28, "U1": 87, "U2": 25, "U3": 2, "U4": 1, "U5": 0, "COUNCIL": 100, "UAE": 1268}}, "mfg": {"papers": {"P1": 617, "P2": 779, "P3": 185, "P4": 67, "P5": 175, "P6": 343, "P7": 41, "P8": 155, "U1": 492, "U2": 310, "U3": 11, "U4": 4, "U5": 0, "COUNCIL": 565, "UAE": 2536}, "top10": {"P1": 125, "P2": 240, "P3": 47, "P4": 7, "P5": 24, "P6": 79, "P7": 13, "P8": 17, "U1": 130, "U2": 107, "U3": 3, "U4": 1, "U5": 0, "COUNCIL": 194, "UAE": 607}, "national": {"P1": 58, "P2": 113, "P3": 16, "P4": 4, "P5": 8, "P6": 22, "P7": 2, "P8": 7, "U1": 50, "U2": 29, "U3": 1, "U4": 0, "U5": 0, "COUNCIL": 60, "UAE": 247}}, "water": {"papers": {"P1": 490, "P2": 747, "P3": 137, "P4": 31, "P5": 98, "P6": 92, "P7": 4, "P8": 62, "U1": 360, "U2": 106, "U3": 5, "U4": 3, "U5": 0, "COUNCIL": 370, "UAE": 2284}, "top10": {"P1": 131, "P2": 294, "P3": 41, "P4": 3, "P5": 12, "P6": 14, "P7": 1, "P8": 7, "U1": 73, "U2": 20, "U3": 1, "U4": 1, "U5": 0, "COUNCIL": 53, "UAE": 581}, "national": {"P1": 82, "P2": 162, "P3": 10, "P4": 2, "P5": 4, "P6": 10, "P7": 0, "P8": 2, "U1": 41, "U2": 10, "U3": 0, "U4": 0, "U5": 0, "COUNCIL": 42, "UAE": 283}}, "health": {"papers": {"P1": 304, "P2": 196, "P3": 151, "P4": 38, "P5": 92, "P6": 27, "P7": 17, "P8": 31, "U1": 140, "U2": 33, "U3": 0, "U4": 2, "U5": 0, "COUNCIL": 174, "UAE": 1655}, "top10": {"P1": 54, "P2": 51, "P3": 33, "P4": 5, "P5": 14, "P6": 2, "P7": 2, "P8": 4, "U1": 15, "U2": 3, "U3": 0, "U4": 0, "U5": 0, "COUNCIL": 22, "UAE": 453}, "national": {"P1": 60, "P2": 25, "P3": 20, "P4": 3, "P5": 8, "P6": 1, "P7": 1, "P8": 1, "U1": 9, "U2": 2, "U3": 0, "U4": 0, "U5": 0, "COUNCIL": 11, "UAE": 218}}, "food": {"papers": {"P1": 313, "P2": 96, "P3": 46, "P4": 38, "P5": 30, "P6": 29, "P7": 12, "P8": 33, "U1": 114, "U2": 12, "U3": 5, "U4": 6, "U5": 0, "COUNCIL": 114, "UAE": 1274}, "top10": {"P1": 65, "P2": 30, "P3": 11, "P4": 4, "P5": 3, "P6": 3, "P7": 1, "P8": 3, "U1": 31, "U2": 3, "U3": 1, "U4": 1, "U5": 0, "COUNCIL": 32, "UAE": 339}, "national": {"P1": 60, "P2": 9, "P3": 4, "P4": 4, "P5": 1, "P6": 1, "P7": 0, "P8": 1, "U1": 8, "U2": 1, "U3": 0, "U4": 0, "U5": 0, "COUNCIL": 10, "UAE": 147}}}};
+const CUBE=[["Inst G", "D1", 2, 1], ["Inst G", "E0", 2, 3], ["Inst G", "H3", 2, 1], ["Inst G", "H3", 5, 1], ["Uni B", "A0", 2, 2], ["Uni B", "A0", 3, 6], ["Uni B", "A0", 4, 1], ["Uni B", "A1", 1, 2], ["Uni B", "A1", 3, 2], ["Uni B", "A1", 4, 2], ["Uni B", "A1", 5, 11], ["Uni B", "A1", 6, 1], ["Uni B", "A2", 3, 1], ["Uni B", "A2", 5, 4], ["Uni B", "A3", 3, 1], ["Uni B", "D0", 2, 9], ["Uni B", "D0", 3, 8], ["Uni B", "D0", 4, 3], ["Uni B", "D1", 1, 1], ["Uni B", "D1", 2, 2], ["Uni B", "D1", 3, 5], ["Uni B", "D1", 4, 3], ["Uni B", "D2", 3, 8], ["Uni B", "D2", 4, 7], ["Uni B", "D2", 5, 3], ["Uni B", "D2", 6, 1], ["Uni B", "D3", 3, 1], ["Uni B", "D3", 4, 1], ["Uni B", "E0", 2, 1], ["Uni B", "E0", 3, 3], ["Uni B", "E0", 4, 1], ["Uni B", "E1", 3, 1], ["Uni B", "E2", 3, 2], ["Uni B", "E2", 5, 1], ["Uni B", "E3", 3, 1], ["Uni B", "F0", 1, 1], ["Uni B", "F2", 1, 2], ["Uni B", "F2", 2, 2], ["Uni B", "F2", 3, 1], ["Uni B", "H0", 1, 4], ["Uni B", "H0", 2, 8], ["Uni B", "H0", 3, 9], ["Uni B", "H0", 4, 1], ["Uni B", "H2", 3, 1], ["Uni B", "H2", 5, 2], ["Uni B", "H3", 1, 39], ["Uni B", "H3", 2, 20], ["Uni B", "H3", 3, 6], ["Uni B", "H3", 4, 1], ["Uni B", "W0", 1, 1], ["Uni B", "W0", 3, 2], ["Uni B", "W0", 4, 1], ["Uni B", "W1", 3, 4], ["Uni B", "W1", 5, 2], ["Uni B", "W2", 5, 1], ["Inst I", "H3", 1, 3], ["Inst F", "D0", 1, 4], ["Inst F", "E0", 1, 8], ["Inst F", "H3", 1, 4], ["Uni E", "E0", 2, 1], ["Uni E", "H3", 2, 2], ["Inst H", "H0", 3, 2], ["Inst H", "H3", 4, 3], ["Uni C", "D1", 1, 1], ["Uni C", "F1", 1, 1], ["Uni C", "F2", 1, 9], ["Uni C", "H3", 1, 1]].map(r=>r[1]==="DO"?[r[0],"D0",r[2],r[3]]:r);
+const PRI=[["energy","Energy transition",["E0","E1","E2","E3"]],["digital","Digital technology and cybersecurity",["D0","D1","D2","D3"]],["mfg","Advanced materials and manufacturing",["A0","A1","A2","A3"]],["water","Water security",["W0","W1","W2"]],["health","Health and human prosperity",["H0","H1","H2"]],["food","Food security",["F0","F1","F2"]]];
+const SHJ=["U1","U2","U3","U4","U5"];
+const SHJS={U1:"Uni A",U2:"Uni B",U3:"Uni C",U4:"Uni D",U5:"Uni E"};
+const PEER=["P1","P2","P3","P4","P5","P6","P7","P8"];
+const SHORT={COUNCIL:"Council",P1:"Peer 1",P2:"Peer 2",P3:"Peer 3",P4:"Peer 4",P5:"Peer 5",P6:"Peer 6",P7:"Peer 7",P8:"Peer 8"};
+const SN={energy:"energy",digital:"digital and cyber",mfg:"manufacturing",water:"water",health:"health",food:"food"};
+const MEAS=[["papers","Papers"],["top10","Citation quality"],["national","National bodies"]];
+const STAT=["To decide","Approved","Needs more work","Not now"],SCLS={"Approved":"s-approved","Needs more work":"s-work","Not now":"s-not"};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const num=v=>typeof v==="number"&&isFinite(v)&&v>=0?v:0;
+const ord=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
+const nameOf=id=>SHORT[id]||String((BENCH.institutions||{})[id]||id);
+const fullOf=id=>id==="COUNCIL"?"Council universities":String((BENCH.institutions||{})[id]||SHORT[id]||id);
+let meas="papers";
+
+function stats(p){
+ const d=BENCH.priorities[p]||{},ents=["COUNCIL",...PEER];
+ const val=(m,e)=>{const P=num((d.papers||{})[e]);if(m==="papers")return P;const v=num((d[m]||{})[e]);return P>=50?v/P*100:null};
+ const R={};
+ MEAS.forEach(([m])=>{const rows=ents.map(e=>({e,v:val(m,e)}));const ranked=rows.filter(r=>r.v!==null).sort((a,b)=>b.v-a.v);ranked.forEach((r,i)=>r.rank=i+1);R[m]={rows:rows.sort((a,b)=>(b.v??-1)-(a.v??-1)),n:ranked.length,lead:ranked[0],sh:rows.find(r=>r.e==="COUNCIL")}});
+ const P=R.papers,sh=P.sh,leader=P.lead.e==="COUNCIL"?P.rows[1]:P.lead;
+ const isLead=sh.rank<=2&&(P.lead.e==="COUNCIL"||sh.v>=0.6*P.lead.v);
+ const weak=MEAS.map(([m])=>[m,R[m].sh.rank??99]).sort((a,b)=>b[1]-a[1])[0][0];
+ return {p,R,sh,leader,isLead,weak,uae:num((d.papers||{}).UAE)};
+}
+const rankCls=(r,n)=>!r?"rna":r<=2?"r1":(r>=6||r===n)?"r3":"r2";
+const rankTxt=(r,n)=>r?ord(r)+" of "+n:"n/a";
+
+const OBJ={"land": {"name": "Land restoration", "strategy": "National Strategy to Combat Desertification", "deadline": 2030, "aim": "Restore at least 80% of degraded land and raise the use of treated water by 60%.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/environment-and-energy/the-national-strategy-to-combat-desertification", "hedb_codes": [], "topics": [["T10779", "Coastal wetland ecosystem dynamics", 17], ["T10226", "Land Use and Ecosystem Services", 8]], "years": {"2025": 12, "2024": 9, "2023": 4, "2022": 2, "2021": 1}}, "space": {"name": "Space", "strategy": "National Space Strategy 2030", "deadline": 2030, "aim": "Build UAE space capability and be a partner of choice for international space collaboration.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/industry-science-and-technology/national-space-strategy-2030", "hedb_codes": [], "topics": [["T10039", "Stellar, planetary, and galactic studies", 31], ["T12717", "Space exploration and regulation", 16], ["T11323", "Gamma-ray bursts and supernovae", 13], ["T12005", "Spaceflight effects on biology", 5], ["T10159", "Ionosphere and magnetosphere dynamics", 5], ["T10325", "Astro and Planetary Science", 1], ["T10689", "Remote-Sensing Image Classification", 1]], "years": {"2025": 28, "2023": 23, "2024": 38, "2022": 30, "2021": 21}}, "hydrogen": {"name": "Hydrogen", "strategy": "National Hydrogen Strategy", "deadline": 2031, "aim": "1.4 million tonnes a year of low-emission hydrogen by 2031, and a national R&D centre for hydrogen technologies.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/environment-and-energy/national-hydrogen-strategy", "hedb_codes": ["E2"], "topics": [["T10409", "Fuel Cells and Related Materials", 136], ["T10030", "Electrocatalysts for Energy Conversion", 98]], "years": {"2024": 41, "2025": 54, "2023": 41, "2022": 35, "2021": 13}}, "industry": {"name": "Advanced industry", "strategy": "Operation 300bn", "deadline": 2031, "aim": "Raise industry's contribution to GDP from AED 133 billion to AED 300 billion by 2031, with R&D as a driver.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/industry-science-and-technology/the-uae-industrial-strategy", "hedb_codes": ["A0", "A1", "A2", "A3"], "topics": [["T10539", "Sustainable Supply Chain Management", 39], ["T10763", "Digital Transformation in Industry", 46], ["T10099", "GaN-based semiconductor devices and materials", 52], ["T10188", "Advanced machining processes and optimization", 43], ["T11443", "Advanced Statistical Process Monitoring", 52], ["T10164", "Quality and Supply Management", 39], ["T10586", "Robotic Path Planning Algorithms", 20], ["T10310", "Corrosion Behavior and Inhibition", 25], ["T10922", "Magnetic Properties and Synthesis of Ferrites", 26], ["T10369", "Advanced MEMS and NEMS Technologies", 20], ["T10783", "Additive Manufacturing and 3D Printing Technologies", 14], ["T10571", "Robotic Mechanisms and Dynamics", 18]], "years": {"2024": 112, "2023": 113, "2022": 150, "2025": 123, "2021": 77}}, "ai": {"name": "AI and data", "strategy": "UAE Strategy for Artificial Intelligence", "deadline": 2031, "aim": "Make the UAE a global hub for developing and adopting AI solutions.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/Ai/uae-strategy-for-artificial-intelligence", "hedb_codes": ["D0", "D1", "D2"], "topics": [["T11396", "Artificial Intelligence in Healthcare", 121], ["T10100", "Metaheuristic Optimization Algorithms Research", 83], ["T10273", "IoT and Edge/Fog Computing", 82], ["T10036", "Advanced Neural Network Applications", 76], ["T14414", "Artificial Intelligence in Education", 54], ["T11636", "Artificial Intelligence in Healthcare and Education", 62], ["T10080", "Energy Efficient Wireless Sensor Networks", 73], ["T10429", "EEG and Brain-Computer Interfaces", 39], ["T10862", "AI in cancer detection", 54], ["T10667", "Emotion and Mood Recognition", 37], ["T10664", "Sentiment Analysis and Opinion Mining", 29], ["T13038", "Internet of Things and AI", 23]], "years": {"2024": 311, "2025": 276, "2023": 234, "2022": 184, "2021": 109}}, "cyber": {"name": "Cybersecurity", "strategy": "National Cyber Security Strategy 2025-2031", "deadline": 2031, "aim": "Lead globally in cyber security.", "url": "https://www.wam.ae/en/article/bi0lyy1-uae-cabinet-approves-national-cybersecurity", "hedb_codes": ["D3"], "topics": [["T10270", "Blockchain Technology Applications and Security", 146], ["T10400", "Network Security and Intrusion Detection", 102], ["T10764", "Privacy-Preserving Technologies in Data", 55], ["T10020", "Quantum Information and Cryptography", 55], ["T10388", "Advanced Steganography and Watermarking Techniques", 23], ["T11498", "Security in Wireless Sensor Networks", 29], ["T11504", "Advanced Authentication Protocols Security", 22], ["T11017", "Chaos-based Image/Signal Encryption", 21], ["T11130", "Coding theory and cryptography", 11], ["T12357", "Digital Media Forensic Detection", 10], ["T12519", "Cybercrime and Law Enforcement Studies", 2], ["T11045", "Privacy, Security, and Data Protection", 1]], "years": {"2025": 141, "2024": 129, "2023": 89, "2022": 57, "2021": 89}}, "air": {"name": "Air quality", "strategy": "National Air Quality Agenda 2031", "deadline": 2031, "aim": "A national framework aligning federal and local entities and the private sector on air quality.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/environment-and-energy/the-national-air-quality-agenda-2031", "hedb_codes": [], "topics": [["T10190", "Air Quality and Health Impacts", 8]], "years": {"2025": 6, "2023": 4, "2024": 4, "2021": 3, "2022": 1}}, "genome": {"name": "Precision medicine", "strategy": "National Genome Strategy", "deadline": 2033, "aim": "Personalised, preventive and precision medicine for chronic, genetic and rare diseases, over ten years from 2023.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/health/national-genome-strategy", "hedb_codes": ["H0", "H1", "H2"], "topics": [["T10066", "Gut microbiota and health", 95], ["T10183", "Breast Cancer Treatment Studies", 22], ["T10839", "Pancreatic function and diabetes", 21], ["T10836", "Metabolomics and Mass Spectrometry Studies", 26], ["T10556", "Global Cancer Incidence and Screening", 18], ["T11642", "Genomics and Rare Diseases", 15], ["T10452", "Iron Metabolism and Disorders", 19], ["T10012", "Genetic diversity and population structure", 1]], "years": {"2025": 51, "2024": 40, "2023": 39, "2022": 42, "2021": 33}}, "water": {"name": "Water security", "strategy": "UAE Water Security Strategy 2036", "deadline": 2036, "aim": "Reuse 95% of treated water and cut total water demand by 21%.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/environment-and-energy/the-uae-water-security-strategy-2036", "hedb_codes": ["W0", "W1", "W2"], "topics": [["T10197", "Membrane Separation Technologies", 114], ["T10016", "Adsorption and biosorption for pollutant removal", 114], ["T11231", "Microbial Fuel Cells and Bioremediation", 47], ["T12008", "Solar-Powered Water Purification Methods", 29], ["T12074", "Membrane-based Ion Separation Techniques", 21], ["T11220", "Water Systems and Optimization", 10], ["T11634", "Water Quality and Pollution Assessment", 5], ["T10330", "Hydrology and Watershed Management Studies", 5], ["T14249", "Water Quality Monitoring and Analysis", 1], ["T11755", "Transboundary Water Resource Management", 1]], "years": {"2024": 80, "2023": 80, "2022": 91, "2025": 70, "2021": 34}}, "energy": {"name": "Net zero energy", "strategy": "UAE Energy Strategy 2050", "deadline": 2050, "aim": "Net zero in the electricity and water sector by 2050, and 42-45% better energy efficiency than in 2019.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/environment-and-energy/uae-energy-strategy-2050", "hedb_codes": ["E0", "E1", "E3"], "topics": [["T10905", "Solar Thermal and Photovoltaic Systems", 167], ["T10438", "Energy, Environment, Economic Growth", 94], ["T11007", "Hybrid Renewable Energy Systems", 128], ["T10179", "Supercapacitor Materials and Fabrication", 90], ["T10938", "Phase Change Materials Research", 120], ["T10223", "Microgrid Control and Optimization", 114], ["T10468", "Photovoltaic System Optimization Techniques", 62], ["T10088", "Thermochemical Biomass Conversion Processes", 73], ["T10568", "Thermodynamic and Exergetic Analyses of Power and Cooling Systems", 59], ["T10121", "Building Energy and Comfort Optimization", 66], ["T10663", "Battery Modeling and Management", 56], ["T10603", "Smart Grid Energy Management", 42]], "years": {"2023": 328, "2025": 358, "2022": 302, "2024": 247, "2021": 233}}, "transport": {"name": "Clean transport", "strategy": "National Electric Vehicles Policy", "deadline": 2050, "aim": "Cut energy use in the transport sector by 20%.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/transport-and-infrastructure/national-electric-vehicles-policy", "hedb_codes": [], "topics": [["T10768", "Electric Vehicles and Infrastructure", 117], ["T10264", "Asphalt Pavement Performance Evaluation", 57], ["T10761", "Vehicular Ad Hoc Networks (VANETs)", 24], ["T10117", "Advanced Combustion Engine Technologies", 23], ["T10370", "Traffic and Road Safety", 32], ["T11133", "UAV Applications and Optimization", 22], ["T11479", "Smart Cities and Technologies", 27], ["T11249", "Wireless Power Transfer Systems", 21], ["T10567", "Vehicle Routing Optimization Methods", 18], ["T10808", "Electric and Hybrid Vehicle Technologies", 15], ["T11604", "Ship Hydrodynamics and Maneuverability", 13], ["T10524", "Traffic control and management", 5]], "years": {"2024": 128, "2025": 131, "2022": 97, "2023": 95, "2021": 66}}, "food": {"name": "Food security", "strategy": "National Food Security Strategy 2051", "deadline": 2051, "aim": "Best in the world on the Global Food Security Index by 2051.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/environment-and-energy/national-food-security-strategy-2051", "hedb_codes": ["F0", "F1", "F2"], "topics": [["T10616", "Smart Agriculture and AI", 53], ["T10014", "Plant Stress Responses and Tolerance", 30], ["T11098", "Seed Germination and Physiology", 26], ["T10900", "Listeria monocytogenes in Food Safety", 27], ["T11957", "Food Safety and Hygiene", 25], ["T10230", "Marine and fisheries research", 4]], "years": {"2024": 33, "2022": 32, "2025": 36, "2023": 19, "2021": 19}}, "circular": {"name": "Circular economy", "strategy": "UAE Circular Economy Policy", "deadline": null, "aim": "Manage waste and recyclable materials as resources.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/economy/uae-circular-economy-policy", "hedb_codes": [], "topics": [["T10284", "Anaerobic Digestion and Biogas Production", 35], ["T11108", "Municipal Solid Waste Management", 47], ["T10753", "Microplastics and Plastic Pollution", 24], ["T11847", "Recycled Aggregate Concrete Performance", 19], ["T12920", "Healthcare and Environmental Waste Management", 6], ["T11275", "Composting and Vermicomposting Techniques", 1], ["T12078", "Environmental remediation with nanomaterials", 1]], "years": {"2025": 40, "2023": 39, "2024": 24, "2022": 27, "2021": 17}}, "govtech": {"name": "Digital government", "strategy": "UAE Strategy for Government Services", "deadline": null, "aim": "90% of public services through a single digital platform, and 100% proactive digital services.", "url": "https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/government-services-and-digital-transformation/the-uae-strategy-for-government-services", "hedb_codes": [], "topics": [["T10953", "E-Government and Public Services", 25]], "years": {"2025": 14, "2024": 6, "2023": 3, "2022": 2, "2021": 1}}};
+const STRATS={energy:["energy","hydrogen","transport"],digital:["ai","cyber","govtech"],mfg:["industry","circular"],water:["water"],health:["genome"],food:["food"]};
+const UCOL={U1:"#2f507d",U2:"#a48a5f",U3:"#7fa7a0",U4:"#c98f6b",U5:"#b9a3c9"};
+const SUGG={
+ energy:[["Thermal storage for building cooling","builds on phase change materials work"],["Solar-plus-storage microgrids for net-zero power","builds on microgrid and supercapacitor work"],["Fuel-cell durability in hot climates","builds on fuel cell work"]],
+ digital:[["Clinical AI with hospital partners","builds on AI in healthcare"],["Intrusion detection for power and water networks","builds on network security"],["Post-quantum cryptography readiness","builds on quantum cryptography"]],
+ mfg:[["Semiconductor devices for advanced manufacturing","builds on GaN device work"],["Construction waste into recycled concrete","builds on recycled aggregate work"],["Additive manufacturing for local supply chains","builds on 3D printing work"]],
+ water:[["Membrane fouling control for treated-water reuse","builds on membrane work"],["Adsorbents that remove emerging contaminants","builds on adsorption work"],["Solar-powered purification for remote sites","builds on solar purification work"]],
+ health:[["Population genomics of diabetes and iron disorders","builds on diabetes and iron metabolism work"],["Microbiome-based prevention of metabolic disease","builds on gut microbiota work"]],
+ food:[["Heat- and salt-tolerant crops","builds on plant stress work"],["AI for controlled-environment farming","builds on smart agriculture work"],["Food safety testing","builds on food safety work"]]};
+const MNAME={papers:"Papers",top10:"Citation quality",national:"National bodies"};
+const vtxt=(m,v)=>v===null||v===undefined?"–":m==="papers"?fmt(v):Math.round(v)+"%";
+function drill(s){
+ const ranks='<div class="rks">'+MEAS.map(([m])=>{const r=s.R[m],L=r.lead;return '<div class="rk"><span>'+MNAME[m]+'</span><span class="rank '+rankCls(r.sh.rank,r.n)+'">'+rankTxt(r.sh.rank,r.n)+'</span><span>Council '+vtxt(m,r.sh.v)+(L.e==="COUNCIL"?' · leads':' · '+esc(nameOf(L.e))+' '+vtxt(m,L.v))+'</span></div>'}).join("")+'</div>';
+ const mx=s.R.papers.rows[0].v||1;
+ const league=s.R.papers.rows.map(x=>'<div class="brow'+(x.e==="COUNCIL"?' sh':'')+'"><span class="nm">'+esc(nameOf(x.e))+'</span><span class="tr"><i style="width:'+((x.v||0)/mx*100).toFixed(1)+'%"></i></span><span class="v">'+fmt(x.v||0)+'</span></div>').join("");
+ const rows=CUBE.filter(r=>s.codes.includes(r[1])),proj=sum(rows.map(r=>r[3])),past=sum(rows.filter(r=>r[2]>=4).map(r=>r[3]));
+ const byI={};rows.forEach(r=>byI[r[0]]=(byI[r[0]]||0)+r[3]);
+ const uos=num((BENCH.priorities[s.id].papers||{}).U1);
+ const st=STRATS[s.id].map(k=>{const o=OBJ[k],p=sum(Object.values(o.years)),pc=o.hedb_codes.length?sum(CUBE.filter(r=>o.hedb_codes.includes(r[1])).map(r=>r[3])):null;return {k,o,p,pc}});
+ const stT='<table><thead><tr><th>National strategy and target</th><th class="n">Deadline</th><th class="n">Papers</th><th class="n">Projects</th></tr></thead><tbody>'+st.map(x=>'<tr><td><b>'+esc(x.o.strategy)+'</b><div class="sub">'+esc(x.o.aim)+'</div></td><td class="n">'+(x.o.deadline||'–')+'</td><td class="n">'+fmt(x.p)+'</td><td class="n">'+(x.pc===null?'<span class="sub">no code</span>':x.pc)+'</td></tr>').join("")+'</tbody></table>';
+ // recommendations
+ const pr=[];st.forEach(x=>{if(x.pc===null)pr.push(["Create a project code for "+x.o.strategy,fmt(x.p)+" papers, no way to register projects"]);else if(x.p<100)pr.push(["Build capacity for "+x.o.strategy,"only "+fmt(x.p)+" papers"]);else if(x.pc===0||x.p/x.pc>=50)pr.push(["Fund more projects in "+x.o.strategy,fmt(x.p)+" papers, "+x.pc+" projects"])});
+ if(past)pr.push(["Find industry partners for "+past+" project"+(past>1?"s":"")+" past the lab stage","technology readiness level 4 or above"]);
+ const pt=[];const L=s.R.papers.lead;
+ if(L.e!=="COUNCIL")pt.push(["Partner with "+fullOf(L.e)+" on volume",fmt(L.v)+" papers vs Council "+fmt(s.sh.v)]);
+ const w=s.weak,wl=s.R[w].lead;if(w!=="papers"&&wl.e!=="COUNCIL")pt.push([(w==="top10"?"Raise citation quality; learn from ":"Build links with national bodies, as ")+fullOf(wl.e)+(w==="top10"?"":" does"),MNAME[w]+": Council "+vtxt(w,s.R[w].sh.v)+" vs "+vtxt(w,wl.v)]);
+ const ot=[];if(uos)ot.push(["Ask University A to register its "+(s.name.split(" ")[0].toLowerCase())+" projects","University A writes "+fmt(uos)+" papers here, 0 projects in the database"]);
+ if(s.isLead)ot.push(["Protect the lead: name a lead university and a target rank for 2028","The Council is "+rankTxt(s.sh.rank,s.R.papers.n)+" today"]);
+ const li=a=>a.length?'<ul>'+a.map(x=>'<li>'+esc(x[0])+' <span>· '+esc(x[1])+'</span></li>').join("")+'</ul>':'<p class="sub">Nothing flagged.</p>';
+ return '<div class="drill"><div class="dgrid"><div class="box"><h4>Ranking among 9</h4>'+ranks+'<div class="sub" style="margin-bottom:4px">Papers, 2021–25</div>'+league+'</div><div class="box"><h4>Projects undertaken</h4><p><span class="big2">'+proj+'</span> projects in the Council’s database'+(past?', '+past+' past the lab stage':'')+'</p><p class="sub" style="margin-top:6px">'+(Object.entries(byI).sort((a,b)=>b[1]-a[1]).map(([i,n])=>esc(i)+' '+n).join(' · ')||'None registered')+'. University A registers none.</p><h4 style="margin-top:16px">National strategies these papers serve</h4><div class="scroll">'+stT+'</div><p class="sub" style="margin-top:6px">Papers matched to each strategy by research topic (AI-proposed).</p></div></div><div class="box"><h4>Recommendations</h4><div class="recs4"><div><h5>Research to work on <span class="mark">AI-drafted</span></h5>'+li(SUGG[s.id]||[])+'</div><div><h5>Projects to start or grow</h5>'+li(pr)+'</div><div><h5>Partnerships</h5>'+li(pt)+'</div><div><h5>Other</h5>'+li(ot)+'</div></div></div></div>';
+}
+function render(){
+ const S=PRI.map(([id,name,codes])=>({...stats(id),id,name,codes}));
+ const lead=S.filter(s=>s.isLead),catchU=S.filter(s=>!s.isLead);
+ const best=[...S].sort((a,b)=>a.sh.rank-b.sh.rank||b.sh.v-a.sh.v)[0];
+ // national share overall
+ const natShare=e=>{const P=sum(S.map(s=>num((BENCH.priorities[s.id].papers||{})[e]))),N=sum(S.map(s=>num((BENCH.priorities[s.id].national||{})[e])));return P?N/P*100:0};
+ const topNat=PEER.map(e=>[e,natShare(e)]).sort((a,b)=>b[1]-a[1])[0];
+ const shN=natShare("COUNCIL");
+ const behind=best.R.papers.lead.e==="COUNCIL"?"ahead of "+nameOf(best.R.papers.rows[1].e):Math.round((1-best.sh.v/best.R.papers.lead.v)*100)+"% behind "+nameOf(best.R.papers.lead.e);
+ const F=[["good",lead.length+" of 6","priorities where the Council is in the UAE’s top two: <b>"+esc(lead.map(s=>SN[s.id]).join(" and ")||"none")+"</b>."],
+  ["sh",ord(best.sh.rank)+" of "+best.R.papers.n,"in <b>"+esc(best.name.toLowerCase())+"</b>, its strongest position, "+esc(behind)+"."],
+  [shN<topNat[1]*0.7?"risk":"good",Math.round(shN)+"%","of Council papers involve a government or industry partner; <b>"+esc(nameOf(topNat[0]))+"</b> "+Math.round(topNat[1])+"%."]];
+ $("finds").innerHTML=F.map(f=>'<div class="card find '+f[0]+'"><span class="big">'+esc(f[1])+'</span><p>'+f[2]+'</p></div>').join("");
+
+ const MAXC=Math.max(...S.map(s=>sum(SHJ.map(i=>num((BENCH.priorities[s.id].papers||{})[i])))))||1;
+ $("ulegend").innerHTML=SHJ.map(i=>'<span><i style="background:'+UCOL[i]+'"></i>'+esc(SHJS[i])+'</span>').join("")+'<span class="sub">A paper co-written by two Council universities counts for each in the bar; totals count it once.</span>';
+ $("prios").innerHTML=S.map(s=>{
+  const d=BENCH.priorities[s.id].papers||{},parts=SHJ.map(i=>[i,num(d[i])]).filter(x=>x[1]>0),ut=sum(parts.map(x=>x[1]))||1;
+  const bar='<div class="ubar" style="width:'+Math.max(3,ut/MAXC*100).toFixed(1)+'%">'+parts.map(([i,n])=>'<i style="width:'+(n/ut*100).toFixed(2)+'%;background:'+UCOL[i]+'" title="'+esc(SHJS[i]+": "+fmt(n))+'"></i>').join("")+'</div>';
+  const pl='<div class="parts">'+parts.map(([i,n])=>'<span><b>'+esc(SHJS[i])+'</b> '+fmt(n)+'</span>').join("")+'</div>';
+  const L=s.R.papers.lead,ldr=L.e==="COUNCIL"?s.R.papers.rows[1]:L;
+  return '<details class="p" id="p-'+s.id+'"><summary class="psum"><span class="pname"><b>'+esc(s.name)+'</b></span><span class="ub"><div class="tot">'+fmt(s.sh.v)+' <em>papers</em></div>'+bar+pl+'</span><span class="ldr">'+(L.e==="COUNCIL"?'<b>Council leads</b><span>next: '+esc(nameOf(ldr.e))+' '+fmt(ldr.v)+'</span>':'<b>'+esc(fullOf(L.e))+'</b><span>'+fmt(L.v)+' papers</span>')+'</span><span class="shr">'+(s.uae?Math.round(s.sh.v/s.uae*100)+'%':'–')+'</span><span class="fc"><span class="chip '+(s.isLead?'c-lead">Lead':'c-catch">Catch up')+'</span></span><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'+drill(s)+'</details>';
+ }).join("");
+ DECS[0].w=lead.length?lead.map(s=>s.name).join("; "):"No priority qualifies yet";
+ DECS[1].w=catchU.map(s=>s.name.split(" ")[0]+" → "+nameOf(s.R.papers.lead.e)).join(", ");
+ renderDecs();
+
+ const shRows=S.map(s=>{const d=BENCH.priorities[s.id].papers||{};return '<tr><td><b>'+esc(s.name)+'</b></td>'+SHJ.map(i=>'<td class="n">'+(num(d[i])?fmt(num(d[i])):'<span class="sub">–</span>')+'</td>').join("")+'<td class="n"><b>'+fmt(num(d.COUNCIL))+'</b></td></tr>'}).join("");
+ $("shT").innerHTML='<thead><tr><th>Priority</th>'+SHJ.map(i=>'<th class="n">'+esc(SHJS[i])+'</th>').join("")+'<th class="n">Combined</th></tr></thead><tbody>'+shRows+'</tbody>';
+ const insts=["Uni B","Inst F","Uni C","Inst G","Inst H","Inst I","Uni E","Uni A"];
+ $("projT").innerHTML='<thead><tr><th>Institution</th>'+S.map(s=>'<th class="n" title="'+esc(s.name)+'">'+esc(s.name.split(" ")[0])+'</th>').join("")+'<th class="n">Total</th></tr></thead><tbody>'+insts.map(c=>{const rows=CUBE.filter(r=>r[0]===c);return '<tr><td><b>'+c+'</b></td>'+S.map(s=>{const n=sum(rows.filter(r=>s.codes.includes(r[1])).map(r=>r[3]));return '<td class="n">'+(n||'<span class="sub">–</span>')+'</td>'}).join("")+'<td class="n"><b>'+sum(rows.map(r=>r[3]))+'</b></td></tr>'}).join("")+'</tbody>';
+
+ const isSample=!!BENCH.sample;
+ 
+ 
+  $("dataNote").textContent="All figures are illustrative: numbers were altered and institutions anonymised for this portfolio version.";
+ window.__S=S;
+}
+
+const DECS=[
+ {id:"lead",t:"Choose the priorities the Council will lead",w:""},
+ {id:"partner",t:"Open partnerships in catch-up priorities",w:""},
+ {id:"uos",t:"Bring University A into project reporting",w:"Most papers, no projects in the Council’s database"},
+ {id:"ror",t:"Register three smaller institutions in ROR",w:"So their research can be counted"}];
+let statuses={};try{statuses=JSON.parse(localStorage.getItem("rpn-portfolio-dec")||"{}")||{}}catch(e){statuses={}}
+let db=null;
+function renderDecs(){
+ $("decs").innerHTML=DECS.map(d=>{const s=statuses[d.id]||"To decide";return '<div class="dec"><div><b>'+esc(d.t)+'</b><span>'+esc(d.w)+'</span></div><select id="dec-'+d.id+'" data-dec="'+d.id+'" class="'+(SCLS[s]||"")+'" aria-label="Decision: '+esc(d.t)+'">'+STAT.map(x=>'<option'+(x===s?" selected":"")+'>'+x+'</option>').join("")+'</select></div>'}).join("");
+}
+async function setDec(id,val){
+ if(!STAT.includes(val))return;
+ if(val==="To decide")delete statuses[id];else statuses[id]=val;
+ if(db){try{if(val==="To decide")await db.collection("decisions").doc(id).delete();else await db.collection("decisions").doc(id).set({status:val,updated:new Date().toISOString()})}catch(e){$("saveNote").textContent="Couldn’t save to the shared record; you may have view-only access."}}
+ else{try{localStorage.setItem("rpn-portfolio-dec",JSON.stringify(statuses))}catch(e){}}
+ renderDecs();
+}
+document.addEventListener("change",e=>{const id=e.target&&e.target.dataset&&e.target.dataset.dec;if(id)setDec(id,e.target.value)});
+
+
+render();
+
+const use=n=>{try{return window.claude&&typeof window.claude.use==="function"?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+
+const QS=[["lead","Where can Council lead?"],["gap","Where is the biggest gap?"],["who","Who should we partner with?"],["ask","What do you need from us?"]];
+function preset(q){const S=window.__S||[];
+ if(q==="lead"){const l=S.filter(s=>s.isLead);return l.length?l.map(s=>"• "+s.name+": "+rankTxt(s.sh.rank,s.R.papers.n)+" by papers").join("\n"):"No priority where the Council is in the top two yet."}
+ if(q==="gap")return [...S].filter(s=>s.R.papers.lead.e!=="COUNCIL").sort((a,b)=>(b.R.papers.lead.v-b.sh.v)/b.R.papers.lead.v-(a.R.papers.lead.v-a.sh.v)/a.R.papers.lead.v).map(s=>"• "+s.name+": Council "+fmt(s.sh.v)+" vs "+nameOf(s.R.papers.lead.e)+" "+fmt(s.R.papers.lead.v)).join("\n");
+ if(q==="who")return S.map(s=>"• "+s.name+": "+nameOf(s.R[s.weak].lead.e)+" (leads on "+(MEAS.find(m=>m[0]===s.weak)[1].toLowerCase())+")").join("\n");
+ if(q==="ask")return DECS.map(d=>"• "+d.t).join("\n");return ""}
+function facts(){const S=window.__S||[];return JSON.stringify({data:BENCH.sample?"SAMPLE illustrative figures, say so":"OpenAlex pull",priorities:S.map(s=>({priority:s.name,focus:s.isLead?"Lead":"Catch up",weakest_measure:s.weak,ranks:Object.fromEntries(MEAS.map(([m])=>[m,rankTxt(s.R[m].sh.rank,s.R[m].n)])),league:Object.fromEntries(MEAS.map(([m])=>[m,s.R[m].rows.map(r=>[nameOf(r.e),r.v===null?null:Math.round(r.v)])]))})),decisions:DECS.map(d=>d.t)})}
+let sample=null,busy=false,ctl=null;const msgs=[];
+function addMsg(r,t,note){const m={r,t,note};msgs.push(m);drawLog();return m}
+function drawLog(){$("log").innerHTML=msgs.map((m,i)=>'<div class="msg '+m.r+'" id="m'+i+'"></div>').join("");msgs.forEach((m,i)=>{const el=$("m"+i);el.textContent=m.t;if(m.note){const s=document.createElement("small");s.textContent=m.note;el.appendChild(s)}});$("log").scrollTop=$("log").scrollHeight}
+function openChat(){$("chat").hidden=false;$("askBtn").hidden=true;$("askBtn").setAttribute("aria-expanded","true");if(!msgs.length)addMsg("b","Ask where the Council stands, who leads each priority, or where to focus. I answer only from this page’s figures.");setTimeout(()=>{try{$("cin").focus()}catch(e){}},30)}
+function closeChat(){$("chat").hidden=true;$("askBtn").hidden=false;$("askBtn").setAttribute("aria-expanded","false")}
+$("chips").innerHTML=QS.map(q=>'<button type="button" data-q="'+q[0]+'">'+esc(q[1])+'</button>').join("");
+$("chips").addEventListener("click",e=>{const q=e.target.dataset&&e.target.dataset.q;if(!q||busy)return;addMsg("u",QS.find(x=>x[0]===q)[1]);addMsg("b",preset(q),BENCH.sample?"From page data · sample figures":"From page data")});
+$("askBtn").addEventListener("click",openChat);$("chatX").addEventListener("click",closeChat);
+$("chat").addEventListener("keydown",e=>{if(e.key==="Escape")closeChat()});
+$("cform").addEventListener("submit",async e=>{
+ e.preventDefault();if(busy){ctl&&ctl.abort();return}
+ const q=$("cin").value.trim();if(!q)return;$("cin").value="";addMsg("u",q);
+ if(!sample){addMsg("b","Typed questions need AI, which is off in this view. Try a suggested question.");return}
+ const r=addMsg("b","Thinking…","AI · from page data");busy=true;ctl=new AbortController();$("csend").textContent="Stop";
+ try{await sample("You answer questions for a higher-education council's executive committee about the Research Policy Navigator page, which benchmarks Council universities against 8 UAE research leaders on six national R&D priorities. Plain text, at most 120 words, using only the JSON facts. If the data is marked SAMPLE, say the figures are illustrative. If the facts can't answer, say what's missing. Don't estimate or forecast.\n\nFacts:\n"+facts()+"\n\nQuestion: "+q,{cache:false,signal:ctl.signal,onText:({text})=>{r.t=text;drawLog()}})}
+ catch(err){r.t=err&&err.code==="cancelled"?"Stopped.":err&&err.code==="rate_limited"?"Too many questions just now; try again in a minute.":"AI couldn’t answer just now.";r.note=""}
+ finally{busy=false;ctl=null;$("csend").textContent="Send";drawLog()}
+});
+use("sample").then(s=>{if(s){sample=s;$("cnote").textContent="Typed questions go to Claude with this page’s figures only. Check answers before sharing them."}else{$("cin").placeholder="AI is off in this view";$("cin").disabled=true;$("cnote").textContent="AI is off in this view. The suggested questions still work."}});
+}
+</script>
+</body></html>

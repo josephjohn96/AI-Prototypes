@@ -1,0 +1,1531 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ask Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal data portal page for a higher-education council's executive committee (portfolio demo, fictional data)
+   IDEA a council data portal with its chat page open, answers read like a statistics desk reply
+   PICTURE the conversation itself: each answer carries its figure, a small chart and how it was worked out
+   COLOUR white ground, ink #162034, bronze #a48a5f, navy #2f507d for data marks
+   TYPE Inter throughout, weights carry the hierarchy
+   LAYOUT portal sidebar left (logo, use-case menu, chats); centred chat column with composer docked at the bottom; drawer on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12151c);--side:light-dark(#faf8f4,#171b24);--ink:light-dark(#162034,#e9ebf1);--muted:light-dark(#5d6677,#9ea7b8);--line:light-dark(#ece7dd,#2a303c);--gold:light-dark(#a48a5f,#c9a865);--goldsoft:light-dark(#f4efe5,#29251c);--navy:light-dark(#2f507d,#8fb0dd);--navysoft:light-dark(#e9eef5,#1f2a3a);--bubble:light-dark(#f2f0eb,#232937);--card:light-dark(#ffffff,#181c25);--up:light-dark(#2c7a52,#7cc59c);--down:light-dark(#b8423a,#e8877f);--warn:light-dark(#8a5a12,#e0b56a);--warnsoft:light-dark(#fbf3e3,#2c2416)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr);height:100%}
+.app.collapsed{grid-template-columns:68px minmax(0,1fr)}
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto;padding:22px 16px calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sidehead{display:flex;align-items:flex-start;gap:6px;margin:0 0 18px}
+.logo{display:block;width:216px;max-width:100%;margin:0 4px}
+.iconbtn{border:0;background:none;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;cursor:pointer;color:var(--muted);flex:none}
+.iconbtn:hover{background:var(--goldsoft);color:var(--ink)}
+.iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mark{display:none}
+.app.collapsed .side{padding-left:12px;padding-right:12px;align-items:center;overflow-x:hidden}
+.app.collapsed .sidehead{flex-direction:column;align-items:center}
+.app.collapsed .logo,.app.collapsed .grp,.app.collapsed .hist,.app.collapsed .side hr,.app.collapsed .nav span,.app.collapsed .newchat span{display:none}
+.app.collapsed .mark{display:grid;width:40px;height:40px;border-radius:50%;background:var(--goldsoft);place-items:center}
+.app.collapsed .mark svg{width:70%;height:70%}
+.app.collapsed .nav a{justify-content:center;padding:10px}
+.app.collapsed .newchat{justify-content:center;width:44px;padding:10px 0}
+.side hr{border:0;border-top:1px solid var(--line);margin:0 4px 16px}
+.grp{font-size:12px;font-weight:600;color:var(--muted);margin:0 8px 8px;letter-spacing:.02em}
+.nav{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:1px}
+.nav a{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:9px;text-decoration:none;font-size:13.5px;color:var(--ink)}
+.nav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav a:hover{background:var(--goldsoft)}
+.nav svg{width:18px;height:18px;flex:none;stroke:var(--muted);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav a.on{background:var(--gold);color:#fff;font-weight:600}
+.nav a.on svg{stroke:#fff}
+.newchat{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--line);background:var(--card);border-radius:9px;cursor:pointer;font-size:14px;font-weight:500;margin-bottom:6px}
+.newchat:hover{border-color:var(--gold)}
+.newchat svg{width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.hist button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist button:hover{background:var(--goldsoft);color:var(--ink)}
+.hist button.on{background:var(--goldsoft);color:var(--ink);font-weight:500}
+.hist .none{font-size:13px;color:var(--muted);padding:4px 10px}
+.main{display:flex;flex-direction:column;height:100%;min-height:0}
+.top{display:flex;align-items:center;gap:14px;padding:18px max(4vw,16px) 14px;padding-top:max(18px,env(safe-area-inset-top,0px));border-bottom:3px solid var(--goldsoft)}
+.top h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.top p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.top .tt{flex:1}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12.5px;color:var(--muted);white-space:nowrap;background:var(--card)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--up)}
+.burger{display:none;border:1px solid var(--line);background:var(--card);border-radius:9px;width:40px;height:40px;cursor:pointer;flex:none}
+.burger svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
+.info{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--muted);color:var(--muted);font-size:11px;font-weight:600;cursor:help;background:none;padding:0;line-height:1;flex:none}
+#tip{position:fixed;z-index:50;max-width:320px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:10px 12px;border-radius:8px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.scroll{flex:1;overflow-y:auto;min-height:0}
+.col{max-width:820px;margin:0 auto;padding:28px max(4vw,16px) 24px}
+.hello{text-align:center;padding-top:8px}
+.hello img{width:min(340px,80%);display:block;margin:0 auto 26px}
+.hello h2{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+.hello p{margin:0;color:var(--muted);font-size:16px}
+.main.fresh .scroll{flex:0 0 auto;margin-top:auto;overflow:visible}
+.main.fresh .dock{margin-bottom:auto;padding-bottom:max(40px,env(safe-area-inset-bottom,0px))}
+.main.fresh .fine{display:none}
+.pills{max-width:820px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.pill:hover{border-color:var(--gold);background:var(--goldsoft)}
+.pill svg{width:15px;height:15px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pill.picked{border-color:var(--gold);background:var(--goldsoft)}
+.follow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.follow .pill{font-size:13px;padding:6px 12px}
+.trace{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px;font-size:13.5px;color:var(--muted)}
+.trace li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+.trace li b{font-weight:500;color:var(--ink)}
+.trace li em{font-style:normal;display:block;font-size:12.5px}
+.tick{width:14px;height:14px;margin-top:3px;border-radius:50%;border:2px solid var(--gold)}
+.tick.spin{border-right-color:transparent;animation:spin .7s linear infinite}
+.tick.done{background:var(--gold);border-color:var(--gold);position:relative}
+.tick.done::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+details.thought{margin:4px 0 10px}
+details.thought summary{cursor:pointer;font-size:13px;color:var(--muted);list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.thought summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px}
+details.thought[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+details.thought .trace{margin:8px 0 4px;padding-left:2px}
+.reveal{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cover{margin-top:10px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.msg{margin:0 0 28px}
+.msg.user{display:flex;justify-content:flex-end}
+.msg.user div{background:var(--bubble);padding:10px 16px;border-radius:18px 18px 4px 18px;max-width:78%;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--goldsoft);display:grid;place-items:center}
+.av svg,.hello .dome svg{width:62%;height:62%}
+.tag{font-size:12px;color:var(--muted);margin:6px 0 4px;display:flex;align-items:center;gap:6px}
+.tag i{font-style:normal;font-weight:600;color:var(--gold)}
+.tag i.ai{color:var(--navy)}
+.head{font-size:16px;margin:0 0 14px;line-height:1.55}
+.head strong{font-weight:700}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.fig{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.fig small{display:block;font-size:12.5px;color:var(--muted)}
+.fig strong{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.2;margin:2px 0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig span{font-size:12.5px;color:var(--muted)}
+.fig .up{color:var(--up)}.fig .down{color:var(--down)}
+.bars{border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:0 0 14px;background:var(--card)}
+.bars h4,.cols h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.bar{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) max-content;align-items:center;gap:10px;margin-bottom:7px;font-size:13.5px}
+.bar .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .trk{height:12px;background:var(--navysoft);border-radius:3px;overflow:hidden}
+.bar .trk div{height:100%;background:var(--navy);border-radius:3px}
+.bar.hi .trk div{background:var(--gold)}
+.bar .val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:56px}
+.bar.miss .lab,.bar.miss .val{color:var(--muted)}
+.cols{border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;margin:0 0 14px;background:var(--card)}
+.cbox{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:20px}
+.cbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.cbar b{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;margin-bottom:4px;white-space:nowrap}
+.cbar div{width:100%;max-width:54px;background:var(--navy);border-radius:4px 4px 0 0}
+.cbar.last div{background:var(--gold)}
+.cbar span{font-size:11.5px;color:var(--muted);margin-top:6px;white-space:nowrap}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:0 0 14px}
+.tbl table{border-collapse:collapse;width:100%;font-size:13.5px}
+.tbl th,.tbl td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-weight:600;color:var(--muted);font-size:12.5px;background:var(--side)}
+.tbl tr:last-child td{border-bottom:0}
+.notes{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.notes li{font-size:13px;color:var(--warn);background:var(--warnsoft);border-radius:8px;padding:7px 11px}
+details.how{border-top:1px solid var(--line);padding-top:10px;margin-bottom:6px}
+details.how summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--navy);list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.how summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.how[open] summary::before{transform:rotate(45deg)}
+details.how ol{margin:10px 0;padding-left:20px;font-size:13.5px}
+details.how li{margin-bottom:3px}
+pre{background:var(--side);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:12.5px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto;margin:8px 0;white-space:pre}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.srcs span{font-size:12px;background:var(--navysoft);color:var(--navy);border-radius:6px;padding:3px 8px;font-family:ui-monospace,Consolas,monospace}
+.acts{display:flex;gap:4px;margin-top:8px}
+.acts button{border:0;background:none;border-radius:7px;width:32px;height:32px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.acts button:hover{background:var(--bubble);color:var(--ink)}
+.acts button.on{color:var(--gold)}
+.acts svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.think{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;padding-top:6px}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.dock{padding:10px max(4vw,16px) calc(12px + env(safe-area-inset-bottom,0px))}
+.box{max-width:820px;margin:0 auto;border:1px solid var(--line);border-radius:22px;background:var(--card);display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 18px;box-shadow:0 2px 10px rgba(22,32,52,.06)}
+.box:focus-within{border-color:var(--gold)}
+#q{flex:1;border:0;outline:0;background:none;resize:none;font-size:16px;line-height:1.5;padding:7px 0;max-height:180px}
+#q::placeholder{color:var(--muted)}
+#send{width:40px;height:40px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);cursor:pointer;display:grid;place-items:center;flex:none}
+#send:disabled{opacity:.35;cursor:default}
+#send svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fine{max-width:820px;margin:7px auto 0;text-align:center;font-size:12px;color:var(--muted)}
+.scrim{display:none}
+.newchat.ghost{border-color:transparent;background:none;font-weight:400;color:var(--muted)}
+.newchat.ghost:hover{background:var(--goldsoft);color:var(--ink)}
+.newchat.ghost svg{stroke:var(--muted)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,14,22,.38);display:flex;align-items:flex-start;justify-content:center;padding:max(10vh,16px) 16px 16px}
+.sheet{width:min(620px,100%);max-height:min(72vh,640px);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(10,14,22,.25);display:flex;flex-direction:column;overflow:hidden}
+.sheethead{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}
+.sheethead>svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;flex:none}
+#historySearch{flex:1;border:0;outline:0;background:none;font:inherit;font-size:16px;padding:8px 0;color:var(--ink)}
+.sheetbody{overflow-y:auto;padding:6px 8px 10px}
+.hgroup{font-size:12px;font-weight:600;color:var(--muted);padding:12px 10px 4px}
+.hitem{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:2px 12px;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:9px 10px;cursor:pointer;color:var(--ink)}
+.hitem:hover,.hitem.sel{background:var(--goldsoft)}
+.hitem b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hitem time{font-size:12px;color:var(--muted);white-space:nowrap}
+.hitem span{grid-column:1/-1;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hitem mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.hempty{padding:28px 12px;text-align:center;color:var(--muted);font-size:14px}
+.sheetfoot{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.sheetfoot button{border:0;background:none;color:var(--down);font-size:12.5px;cursor:pointer;padding:4px 6px;border-radius:6px}
+.sheetfoot button:hover{background:var(--warnsoft)}
+.chart{border:1px solid var(--line);border-radius:12px;padding:12px 16px 12px;margin:0 0 14px;background:var(--card)}
+.charthead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.charthead h4{margin:0;font-size:13px;font-weight:600;color:var(--muted);flex:1;min-width:160px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;background:var(--side)}
+.seg button{border:0;background:none;width:32px;height:28px;border-radius:7px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--card);color:var(--gold);box-shadow:0 1px 3px rgba(22,32,52,.12)}
+.seg button:disabled{opacity:.3;cursor:default}
+.seg svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.linefig{position:relative;height:230px}
+.linefig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.linefig text{font-size:12px;fill:var(--muted);font-family:Inter,system-ui,sans-serif}
+.linefig text.v{fill:var(--ink);font-weight:600}
+.donut{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;align-items:center}
+.donut svg{width:180px;height:180px}
+.donut .tot{font-size:20px;font-weight:700;fill:var(--ink);font-family:Inter,system-ui,sans-serif}
+.donut .totl{font-size:11px;fill:var(--muted);font-family:Inter,system-ui,sans-serif}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.legend li{display:grid;grid-template-columns:12px minmax(0,1fr) max-content max-content;gap:8px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px}
+.legend span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend b{font-weight:600;font-variant-numeric:tabular-nums}
+.legend em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
+.chart .tbl{margin:0}
+@media(max-width:600px){.donut{grid-template-columns:minmax(0,1fr)}.donut svg{margin:0 auto}}
+@media(max-width:600px){.top h1{font-size:22px}.top p{display:none}.chip .lbl{display:none}.hello h2{font-size:26px}.hello img{width:min(260px,80%);margin-bottom:18px}.msg.bot{grid-template-columns:minmax(0,1fr)}.av{display:none}.bar{grid-template-columns:minmax(70px,108px) minmax(0,1fr) max-content}.tbl th,.tbl td{padding:6px 7px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.7}.side,.app{transition:none}.tick.spin{animation:none}.reveal{animation:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="dome" viewBox="0 0 64 44"><g fill="none" stroke="#a48a5f" stroke-width="2.6" stroke-linecap="round"><circle cx="32" cy="22" r="18"/><path d="M14 22h36M32 4c-7 6-7 30 0 36M32 4c7 6 7 30 0 36"/></g></symbol>
+</svg>
+
+<div class="app" id="app">
+  <img hidden class="logo" id="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgMTIwIj48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNhNDhhNWYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI0NCIvPjxwYXRoIGQ9Ik0xNiA2MGg4OE02MCAxNmMtMTYgMTQtMTYgNzQgMCA4OE02MCAxNmMxNiAxNCAxNiA3NCAwIDg4Ii8+PC9nPjx0ZXh0IHg9IjEyOCIgeT0iNjIiIGZvbnQtZmFtaWx5PSJJbnRlcixTZWdvZSBVSSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ2IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTYyMDM0Ij5BdGxhczwvdGV4dD48dGV4dCB4PSIxMzAiIHk9Ijk2IiBmb250LWZhbWlseT0iSW50ZXIsU2Vnb2UgVUksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzVkNjY3NyIgbGV0dGVyLXNwYWNpbmc9IjEiPkhJR0hFUiBFRFVDQVRJT04gQ09VTkNJTCDCtyBERU1PPC90ZXh0Pjwvc3ZnPg==" alt="Atlas Higher Education Council (fictional)">
+
+  <main class="main" id="main">
+    <header class="top">
+      <div class="tt">
+        <h1>Ask Atlas</h1>
+        <p>Ask about the sector’s universities in plain language · demo with fictional data</p>
+      </div>
+      <button class="iconbtn" id="newchat" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="iconbtn" id="historyTop" type="button" aria-label="Search history" title="Search history (Ctrl+K)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+    </header>
+
+    <div class="scroll" id="scroll">
+      <div class="col" id="col"></div>
+    </div>
+
+    <div class="dock">
+      <form class="box" id="form">
+        <textarea id="q" rows="1" placeholder="Ask about enrolment, scholarships, applicants, graduates…" aria-label="Your question"></textarea>
+        <button id="send" type="button" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </form>
+      <div class="pills" id="pills"></div>
+      <div class="fine">Portfolio demo: all universities and figures are fictional sample data.</div>
+    </div>
+  </main>
+</div>
+<div class="modal" id="historyModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Search history">
+    <div class="sheethead">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+      <input id="historySearch" type="text" placeholder="Search your questions and answers" autocomplete="off" aria-label="Search history">
+      <button class="iconbtn" id="historyClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheetbody" id="historyResults"></div>
+    <div class="sheetfoot"><span id="historyCount"></span><button type="button" id="historyClear">Clear history</button></div>
+  </div>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+{
+const DATA = {"rows":[{"institutionCode":"WVU","periodCode":"202403","academicYear":"2024-25","termName":"Spring","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":343,"dismissed":null,"withdrew":null,"leavers":null,"leaveOfAbsence":null,"transfers":null,"suspended":null,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":null,"internships":null},{"institutionCode":"WVU","periodCode":"202501","academicYear":"2025-26","termName":"Fall","enrolledStudents":2518,"femaleStudents":1437,"maleStudents":1081,"nationalStudents":205,"newStudents":529,"enrolledWithScholarship":2450,"scholarshipRecords":2453,"scholarshipAmount":121807363.94,"applicants":3521,"acceptances":1515,"applicantsEnrolled":1237,"graduates":241,"dismissed":3,"withdrew":10,"leavers":13,"leaveOfAbsence":13,"transfers":null,"suspended":1,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":14,"internships":205},{"institutionCode":"WVU","periodCode":"202503","academicYear":"2025-26","termName":"Spring","enrolledStudents":2249,"femaleStudents":1280,"maleStudents":969,"nationalStudents":176,"newStudents":87,"enrolledWithScholarship":2167,"scholarshipRecords":2181,"scholarshipAmount":104254921.62,"applicants":3521,"acceptances":1515,"applicantsEnrolled":280,"graduates":271,"dismissed":0,"withdrew":8,"leavers":8,"leaveOfAbsence":9,"transfers":null,"suspended":null,"facultyFullTime":99,"facultyPartTime":12,"facultyTotal":111,"programs":13,"internships":86,"admissionsRepeat":true},{"institutionCode":"WVU","periodCode":"202504","academicYear":"2025-26","termName":"Summer 1","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":61,"dismissed":null,"withdrew":null,"leavers":null,"leaveOfAbsence":null,"transfers":null,"suspended":null,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":null,"internships":null},{"institutionCode":"RCU","periodCode":"202403","academicYear":"2024-25","termName":"Spring","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":1150,"dismissed":10,"withdrew":27,"leavers":37,"leaveOfAbsence":49,"transfers":null,"suspended":null,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":null,"internships":null},{"institutionCode":"RCU","periodCode":"202404","academicYear":"2024-25","termName":"Summer 1","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":265,"dismissed":19,"withdrew":61,"leavers":80,"leaveOfAbsence":22,"transfers":null,"suspended":null,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":null,"internships":null},{"institutionCode":"RCU","periodCode":"202405","academicYear":"2024-25","termName":"Summer 2","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":287,"dismissed":2,"withdrew":67,"leavers":69,"leaveOfAbsence":null,"transfers":null,"suspended":null,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":null,"internships":null},{"institutionCode":"RCU","periodCode":"202501","academicYear":"2025-26","termName":"Fall","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":null,"dismissed":null,"withdrew":null,"leavers":null,"leaveOfAbsence":null,"transfers":129,"suspended":null,"facultyFullTime":545,"facultyPartTime":47,"facultyTotal":592,"programs":58,"internships":565},{"institutionCode":"RCU","periodCode":"202503","academicYear":"2025-26","termName":"Spring","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":null,"dismissed":null,"withdrew":null,"leavers":null,"leaveOfAbsence":null,"transfers":null,"suspended":null,"facultyFullTime":569,"facultyPartTime":91,"facultyTotal":660,"programs":58,"internships":311},{"institutionCode":"SBA","periodCode":"202403","academicYear":"2024-25","termName":"Spring","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":99,"dismissed":1,"withdrew":3,"leavers":4,"leaveOfAbsence":4,"transfers":null,"suspended":null,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":null,"internships":null},{"institutionCode":"SBA","periodCode":"202404","academicYear":"2024-25","termName":"Summer 1","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":null,"dismissed":null,"withdrew":null,"leavers":null,"leaveOfAbsence":4,"transfers":null,"suspended":null,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":null,"internships":null},{"institutionCode":"SBA","periodCode":"202501","academicYear":"2025-26","termName":"Fall","enrolledStudents":653,"femaleStudents":156,"maleStudents":497,"nationalStudents":456,"newStudents":145,"enrolledWithScholarship":542,"scholarshipRecords":566,"scholarshipAmount":5165872.63,"applicants":985,"acceptances":468,"applicantsEnrolled":430,"graduates":91,"dismissed":0,"withdrew":4,"leavers":4,"leaveOfAbsence":3,"transfers":null,"suspended":null,"facultyFullTime":32,"facultyPartTime":4,"facultyTotal":36,"programs":7,"internships":67},{"institutionCode":"SBA","periodCode":"202502","academicYear":"2025-26","termName":"Winter","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":31,"acceptances":15,"applicantsEnrolled":12,"graduates":null,"dismissed":null,"withdrew":null,"leavers":null,"leaveOfAbsence":null,"transfers":null,"suspended":null,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":null,"internships":null},{"institutionCode":"SBA","periodCode":"202503","academicYear":"2025-26","termName":"Spring","enrolledStudents":678,"femaleStudents":167,"maleStudents":511,"nationalStudents":469,"newStudents":28,"enrolledWithScholarship":550,"scholarshipRecords":557,"scholarshipAmount":5070887.32,"applicants":217,"acceptances":105,"applicantsEnrolled":94,"graduates":null,"dismissed":null,"withdrew":null,"leavers":null,"leaveOfAbsence":null,"transfers":null,"suspended":null,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":7,"internships":19},{"institutionCode":"LKU","periodCode":"202403","academicYear":"2024-25","termName":"Spring","enrolledStudents":null,"femaleStudents":null,"maleStudents":null,"nationalStudents":null,"newStudents":null,"enrolledWithScholarship":null,"scholarshipRecords":null,"scholarshipAmount":null,"applicants":null,"acceptances":null,"applicantsEnrolled":null,"graduates":null,"dismissed":0,"withdrew":17,"leavers":17,"leaveOfAbsence":7,"transfers":null,"suspended":1,"facultyFullTime":null,"facultyPartTime":null,"facultyTotal":null,"programs":null,"internships":null},{"institutionCode":"LKU","periodCode":"202501","academicYear":"2025-26","termName":"Fall","enrolledStudents":2235,"femaleStudents":1334,"maleStudents":901,"nationalStudents":2038,"newStudents":477,"enrolledWithScholarship":2195,"scholarshipRecords":2212,"scholarshipAmount":35743241.52,"applicants":3067,"acceptances":2676,"applicantsEnrolled":2328,"graduates":282,"dismissed":1,"withdrew":6,"leavers":7,"leaveOfAbsence":8,"transfers":null,"suspended":null,"facultyFullTime":85,"facultyPartTime":6,"facultyTotal":91,"programs":12,"internships":128},{"institutionCode":"LKU","periodCode":"202503","academicYear":"2025-26","termName":"Spring","enrolledStudents":1998,"femaleStudents":1208,"maleStudents":790,"nationalStudents":1843,"newStudents":77,"enrolledWithScholarship":1991,"scholarshipRecords":1996,"scholarshipAmount":32484907.23,"applicants":820,"acceptances":730,"applicantsEnrolled":625,"graduates":null,"dismissed":null,"withdrew":null,"leavers":null,"leaveOfAbsence":null,"transfers":null,"suspended":null,"facultyFullTime":88,"facultyPartTime":15,"facultyTotal":103,"programs":12,"internships":76}],"facts":{"WVU":{"reportedRatio":24,"reportedDropoutPercent":3.5,"reportedYear":"2024-25","yearly":{"2025-26":{"publications":14,"research":4}},"byTerm":{"publications":{"202503":14},"research":{"202503":4}}},"RCU":{"reportedRatio":14.2,"reportedDropoutPercent":2.6,"reportedYear":"2024-25","yearly":{"2025-26":{"publications":178,"research":131}},"byTerm":{"publications":{"202501":161,"202503":22},"research":{"202501":104,"202503":131}}},"SBA":{"reportedRatio":13,"reportedDropoutPercent":9,"reportedYear":"2024-25","yearly":{"2025-26":{"publications":9,"research":4}},"byTerm":{"publications":{"202501":6,"202503":4},"research":{"202501":3,"202503":3}}},"LKU":{"reportedRatio":24.56,"reportedDropoutPercent":5.8,"reportedYear":"2025-26","yearly":{"2025-26":{"publications":12,"research":7}},"byTerm":{"publications":{"202501":5,"202503":9},"research":{"202501":5,"202503":6}}}}};
+const TERM_ROWS = DATA.rows;
+const INSTITUTION_FACTS = DATA.facts;
+const QUERIED_ON = "Fall and Spring 2025-26 submissions";
+const STORAGE_KEY = "askAtlasDemoChats.v1";
+
+const INSTITUTIONS = {
+  WVU: {name: "Westvale University", short: "Westvale", pattern: /\bwvu\b|westvale/},
+  RCU: {name: "Ridgecrest University", short: "Ridgecrest", pattern: /\brcu\b|ridgecrest/},
+  SBA: {name: "Seabright Maritime Academy", short: "Seabright", pattern: /\bsba\b|seabright|maritime/},
+  LKU: {name: "Lakemont University", short: "Lakemont", pattern: /\blku\b|lakemont/}
+};
+const ALL_CODES = Object.keys(INSTITUTIONS);
+const OTHER_INSTITUTIONS = [];
+const TERM_CODES = {fall: ["01"], winter: ["02"], spring: ["03"], summer: ["04", "05"]};
+
+// kind: census = a headcount for one term (a year uses Fall, or Spring when Fall is missing)
+//       flow   = events added up over the year's terms
+//       yearly = one figure per academic year from the institution's research files
+const METRICS = {
+  enrolled:    {kind: "census", field: "enrolledStudents", label: "Enrolled students", noun: "enrolled students", definition: "Students listed in the university's enrolment submission for the term."},
+  female:      {kind: "census", field: "femaleStudents", base: "enrolledStudents", isShare: true, label: "Female students", noun: "female students", sharePhrase: "were female", definition: "Enrolled students recorded as female."},
+  male:        {kind: "census", field: "maleStudents", base: "enrolledStudents", isShare: true, label: "Male students", noun: "male students", sharePhrase: "were male", definition: "Enrolled students recorded as male."},
+  national:    {kind: "census", field: "nationalStudents", base: "enrolledStudents", isShare: true, label: "National students", noun: "national students", sharePhrase: "were nationals", definition: "Enrolled students who are citizens of the country."},
+  scholarship: {kind: "census", field: "enrolledWithScholarship", base: "enrolledStudents", isShare: true, label: "Students with a scholarship", noun: "students holding a scholarship", sharePhrase: "held a scholarship", definition: "Enrolled students who also appear in the same term's scholarship submission."},
+  scholarshipAmount: {kind: "census", field: "scholarshipAmount", money: true, label: "Scholarship value", noun: "in scholarship awards", definition: "Total of the scholarship amounts in the term's scholarship submission, as reported."},
+  faculty:     {kind: "census", field: "facultyTotal", label: "Faculty members", noun: "faculty members", definition: "Full-time and part-time teaching faculty listed in the term's teaching workload submission."},
+  ratio:       {kind: "census", field: "facultyTotal", needs: "enrolledStudents", isRatio: true, label: "Students per faculty member", noun: "students per faculty member", definition: "Enrolled students ÷ full-time and part-time teaching faculty, both from the same term."},
+  programs:    {kind: "census", field: "programs", label: "Academic programmes", noun: "academic programmes", definition: "Programmes listed in the term's academic programmes submission."},
+  newStudents: {kind: "flow", field: "newStudents", label: "New students", noun: "new students", definition: "Students marked as new (first-time or newly transferred) in each term's enrolment submission, added up over the year."},
+  applicants:  {kind: "flow", field: "applicants", admissions: true, label: "Applicants", noun: "applicants", definition: "Applicants in the admissions submission, added up over the year's terms."},
+  accepted:    {kind: "flow", field: "acceptances", admissions: true, rateOver: "applicants", rateLabel: "Acceptance rate", label: "Offers made", noun: "offers of admission", definition: "Offers of admission in the admissions submission, added up over the year's terms."},
+  intake:      {kind: "flow", field: "applicantsEnrolled", admissions: true, rateOver: "acceptances", rateLabel: "Share of offers taken up", label: "New students from applications", noun: "accepted applicants who enrolled", definition: "Accepted applicants who went on to enrol, from the admissions submission."},
+  graduates:   {kind: "flow", field: "graduates", label: "Graduates", noun: "graduates", definition: "Students in the graduates submissions, counted in the term they graduated."},
+  leavers:     {kind: "flow", field: "leavers", rateOverEnrolled: true, rateLabel: "Left, as % of enrolled", label: "Students who left", noun: "students who left (dismissed or withdrew)", definition: "Students recorded as dismissed or withdrawn, counted in the term they left. Leave of absence and transfers are not counted as leaving."},
+  onLeave:     {kind: "flow", field: "leaveOfAbsence", label: "Students on leave of absence", noun: "students who took a leave of absence", definition: "Students recorded as on leave of absence, counted in the term the leave started."},
+  transfers:   {kind: "flow", field: "transfers", label: "Students who transferred", noun: "students who transferred", definition: "Students recorded as transferred, counted in the term of the transfer."},
+  internships: {kind: "flow", field: "internships", label: "Internships", noun: "students on internships", definition: "Students in each term's internship submission, added up over the year."},
+  publications:{kind: "yearly", key: "publications", label: "Publications", noun: "publications", definition: "Distinct publication titles in the 2025-26 scholarly output submissions."},
+  research:    {kind: "yearly", key: "research", label: "Research projects", noun: "research projects", definition: "Distinct research projects in the 2025-26 research project submissions."}
+};
+const METRIC_KEY_OF = (metric) => Object.keys(METRICS).find((key) => METRICS[key] === metric);
+
+const ICONS = {
+  pie: '<path d="M12 3v9h9"/><path d="M20 15.5A9 9 0 1 1 8.5 4"/>',
+  cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c2.9.3 5.5 2.6 5.5 5.8"/>'
+};
+const STARTERS = [
+  {label: "Enrolment by university", icon: "cap", question: "How many students are enrolled at each university?"},
+  {label: "Students per faculty", icon: "people", question: "What is the faculty to student ratio at each university?"},
+  {label: "Scholarship share", icon: "shield", question: "What percentage of Lakemont students have scholarships?"},
+  {label: "Graduates", icon: "trend", question: "How many students graduated from Westvale University in 2025-26?"}
+];
+const MODE_LABELS = {single: "single value", change: "change over time", rank: "comparison across universities", trend: "term by term"};
+const COVERED_TOPICS = "**enrolment, female and male students, national students, scholarships (holders and value), faculty and students per faculty member, academic programmes, new students, applicants, offers, graduates, students who left, internships, publications and research projects**, and any of these divided by another (for example graduates per faculty member)";
+
+// ---------- helpers ----------
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[character]));
+const richText = (value) => escapeHtml(value).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const formatCount = (value) => value == null ? "–" : Math.round(value).toLocaleString("en-US");
+const formatAed = (value) => value == null ? "–" : "$" + (Math.abs(value) >= 1e6 ? (value / 1e6).toLocaleString("en-US", {maximumFractionDigits: 1}) + "M" : Math.round(value).toLocaleString("en-US"));
+const formatPercent = (ratio, digits = 1) => ratio == null || !isFinite(ratio) ? "–" : (ratio * 100).toFixed(digits) + "%";
+const formatRatio = (value) => value == null || !isFinite(value) ? "–" : value.toFixed(1);
+const formatSigned = (value) => (value > 0 ? "+" : value < 0 ? "−" : "±") + Math.abs(Math.round(value)).toLocaleString("en-US");
+const formatSignedPercent = (ratio) => (ratio > 0 ? "+" : ratio < 0 ? "−" : "±") + Math.abs(ratio * 100).toFixed(1) + "%";
+const formatPoints = (difference) => (difference >= 0 ? "+" : "−") + Math.abs(difference * 100).toFixed(1) + " pt";
+const formatValue = (metric, value) => metric.money ? formatAed(value) : metric.isRatio ? formatRatio(value) : formatCount(value);
+const termLabel = (row) => row.termName + " " + row.academicYear;
+const termSuffix = (row) => row.periodCode.slice(4);
+const previousAcademicYear = (academicYear) => { const startYear = +academicYear.slice(0, 4) - 1; return startYear + "-" + String((startYear + 1) % 100).padStart(2, "0"); };
+const ACADEMIC_YEARS = [...new Set(TERM_ROWS.map((row) => row.academicYear))].sort();
+const rowsFor = (code) => TERM_ROWS.filter((row) => row.institutionCode === code).sort((first, second) => first.periodCode.localeCompare(second.periodCode));
+const listNames = (names) => names.length <= 1 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+
+// value of a census metric in one term row (null when the term lacks it)
+function censusValue(metric, row, useShare) {
+  if (!row) return null;
+  if (metric.isRatio) return row.enrolledStudents != null && row.facultyTotal ? row.enrolledStudents / row.facultyTotal : null;
+  const value = row[metric.field];
+  if (value == null) return null;
+  if (useShare && metric.base) return row[metric.base] ? value / row[metric.base] : null;
+  return value;
+}
+function censusRows(code, metric, academicYear, terms) {
+  return rowsFor(code).filter((row) => (!academicYear || row.academicYear === academicYear) && (!terms || terms.includes(termSuffix(row))) && censusValue(metric, row, false) != null);
+}
+function censusRow(code, metric, academicYear, terms) {
+  const candidates = censusRows(code, metric, academicYear, terms);
+  if (!candidates.length) return null;
+  if (!academicYear) { const latestYear = candidates[candidates.length - 1].academicYear; return censusRow(code, metric, latestYear, terms); }
+  return candidates.find((row) => termSuffix(row) === "01") || candidates.find((row) => termSuffix(row) === "03") || candidates[0];
+}
+function flowRows(code, metric, academicYear, terms) {
+  return rowsFor(code).filter((row) => row[metric.field] != null && (!academicYear || row.academicYear === academicYear) && (!terms || terms.includes(termSuffix(row))) && !(metric.admissions && row.admissionsRepeat && !terms));
+}
+function flowValue(code, metric, academicYear, terms) {
+  const rows = flowRows(code, metric, academicYear, terms);
+  return rows.length ? {value: rows.reduce((total, row) => total + row[metric.field], 0), rows} : null;
+}
+function flowYears(code, metric, terms) { return [...new Set(flowRows(code, metric, null, terms).map((row) => row.academicYear))].sort(); }
+function yearlyValue(code, metric, academicYear) {
+  const year = academicYear || "2025-26";
+  const value = INSTITUTION_FACTS[code]?.yearly?.[year]?.[metric.key];
+  return value == null ? null : {value, year};
+}
+function yearsWithData(code, metric) {
+  if (metric.kind === "census") return [...new Set(censusRows(code, metric).map((row) => row.academicYear))];
+  if (metric.kind === "flow") return flowYears(code, metric);
+  return Object.keys(INSTITUTION_FACTS[code]?.yearly || {});
+}
+function bestCoverageYear(metric, terms) {
+  let bestYear = null, bestCount = 0;
+  for (const academicYear of ACADEMIC_YEARS) {
+    const count = ALL_CODES.filter((code) => metric.kind === "census" ? censusRow(code, metric, academicYear, terms) : metric.kind === "flow" ? flowRows(code, metric, academicYear, terms).length : yearlyValue(code, metric, academicYear)).length;
+    if (count >= bestCount && count > 0) { bestCount = count; bestYear = academicYear; }
+  }
+  return bestYear || ACADEMIC_YEARS[ACADEMIC_YEARS.length - 1];
+}
+const institutionsWithEnrolment = ALL_CODES.filter((code) => TERM_ROWS.some((row) => row.institutionCode === code && row.enrolledStudents != null));
+const institutionsWithoutEnrolment = ALL_CODES.filter((code) => !institutionsWithEnrolment.includes(code));
+
+// notes that apply whenever a figure is shown
+function coverageNotes(metric, code, row, academicYear) {
+  const notes = [];
+  if (code === "RCU" && (metric.field === "enrolledStudents" || metric.base || metric.isRatio || metric.rateOverEnrolled)) notes.push("Ridgecrest did not include enrolment files in these submissions, so its student numbers and shares can't be shown.");
+  if (metric === METRICS.scholarshipAmount && code === "WVU") notes.push("Westvale reports the full-year scholarship value for each student in every term, so its term figures are not comparable with the other universities' and should not be added together.");
+  if (metric.admissions && row && row.admissionsRepeat) notes.push("Westvale's Spring 2025-26 admissions file repeats the applicant and offer numbers from Fall, so these are not new Spring applications. Year totals count Fall only.");
+  if (metric.admissions && code === "RCU") notes.push("Ridgecrest did not submit its full applicant numbers.");
+  return notes;
+}
+
+// ---------- question understanding ----------
+// [pattern, topic, strong]: a strong topic means the question can't be answered even when a measure was also recognised
+const UNSUPPORTED = [
+  [/salar|\bpay(roll)?\b|wage/, "salaries", true], [/budget|financ|revenue|expenditure|\bspend|\bcost|capex|opex/, "finances", false], [/tuition|\bfees?\b/, "fees", true],
+  [/\bcourses?\b|\bclass(es)?\b|sections?\b|learning outcome/, "courses", true], [/\bevents?\b|conference|workshop/, "events", true], [/partner/, "partnerships", true],
+  [/employer|employment|\bjobs?\b|hired|career|work placement/, "graduate employment", true], [/\bgpa\b|grades?\b|\bmarks\b/, "grades", true], [/licen[cs]/, "licensing", true],
+  [/facilit|classroom|\blabs?\b|librar|parking|campus area|building/, "facilities", true], [/accredit/, "accreditation", true],
+  [/nationalit|countr(y|ies)|where .* from|indian|egyptian|syrian|jordanian|expat/, "nationalities", true], [/\bage\b|\bages\b|\bolder\b|\byounger\b|\boldest\b|\byoungest\b/, "student ages", true],
+  [/special needs|disabilit|determination/, "students with disabilities", true], [/satisf|survey/, "surveys", true],
+  [/graduation rate|completion rate|retention|time to (degree|graduat)|on[- ]time|how long/, "graduation or retention rates", true],
+  [/\bstaff\b|employees?\b|administrat|workforce/, "non-teaching staff", false], [/resign/, "resignations", true], [/citation|cited|impact factor|h-index/, "citations", true],
+  [/startup|spin[- ]?off|patent|intellectual property/, "start-ups and patents", true], [/research funding|\bgrants?\b|funding amount|funded research/, "research funding", true],
+  [/undergrad|postgrad|master|bachelor|\bphd\b|doctora|diploma|foundation year|\blevel\b/, "splits by degree level", true],
+  [/by (program|programme|major|college|department|specialization|specialisation|faculty|school)|per (program|programme|major|college|department)|each (program|programme|major|college|department)|which (program|programme|major|college)|in (the )?(engineering|business|law|medicine|arts|sharia|science|education|nursing)/, "splits by programme or college", true],
+  [/full[- ]time students|part[- ]time students|mode of study/, "full-time and part-time students", true]
+];
+const DEMOGRAPHICS = [[/female|women|\bgirls?\b|\bmales?\b|\bmen\b|\bboys?\b|gender/, "gender"], [/\bnationals?\b|national students|local students|citizens|domestic/, "nationality"]];
+function breakdownConflict(text, metricKey) {
+  const mentioned = DEMOGRAPHICS.filter(([pattern]) => pattern.test(text)).map(([, name]) => name);
+  const own = ["female", "male"].includes(metricKey) ? "gender" : metricKey === "national" ? "nationality" : null;
+  if (!own && metricKey === "enrolled") return null;
+  const extra = mentioned.filter((name) => name !== own);
+  if (!extra.length) return null;
+  if (metricKey === "faculty" || metricKey === "ratio") return "faculty by " + extra.join(" or ");
+  return (METRICS[metricKey]?.noun || "students") + " split by " + extra.join(" or ");
+}
+function detectMetric(text) {
+  const measure = detectMeasure(text);
+  const demographic = /female|women|\bgirls?\b|gender/.test(text) ? "female" : /\bmales?\b|\bmen\b|\bboys?\b/.test(text) ? "male" : /\bnationals?\b|national students|local students|citizens|domestic/.test(text) ? "national" : null;
+  if (demographic && (!measure || measure === "enrolled")) return demographic;
+  return measure;
+}
+function detectMeasure(text) {
+  const facultyWord = /facult|professor|lecturer|instructor|teaching staff|academic staff|teachers?\b|tutors?\b/;
+  if (facultyWord.test(text) && /student/.test(text) && /ratio|per\b|for every|each faculty|proportion|how many students/.test(text)) return "ratio";
+  if (/student[- ](to|per)[- ](faculty|teacher|staff)|faculty[- ](to|per)[- ]student|students? per (faculty|teacher|staff|professor)|class ?size/.test(text)) return "ratio";
+  if (facultyWord.test(text)) return "faculty";
+  if (/scholar|sponsor|funded|bursar/.test(text) && /amount|dollars?|value|worth|spend|cost|money|budget|total value|how much/.test(text)) return "scholarshipAmount";
+  if (/scholar|sponsor|funded|bursar/.test(text)) return "scholarship";
+  if (/intern/.test(text)) return "internships";
+  if (/publication|papers?\b|scholarly|journal|articles?\b|published/.test(text)) return "publications";
+  if (/research/.test(text)) return "research";
+  if (/programmes?|programs?\b|majors?\b|degrees? (offered|available)|degrees\b.*\boffer|specializ|specialis/.test(text)) return "programs";
+  if (/leave of absence|on leave|deferr|postpon/.test(text)) return "onLeave";
+  if (/transfer/.test(text)) return "transfers";
+  if (/drop ?out|drop-?off|attrition|leaver|left the|\bleft\b|withdr|dismiss|quit/.test(text)) return "leavers";
+  if (/graduat|alumni|degrees? awarded/.test(text)) return "graduates";
+  if (/(accepted|admitted|offered)\b[^?]*\b(enrol|joined|took up|registered)|enrolled from|took up|take[- ]up|offers? (taken|accepted)|conversion|yield/.test(text)) return "intake";
+  if (/accept|admit|admission|offer/.test(text)) return "accepted";
+  if (/applic|applied/.test(text)) return "applicants";
+  if (/intake|conversion|yield|took up|take[- ]up/.test(text)) return "intake";
+  if (/new students|first[- ]year|freshm|newly (enrolled|admitted)|joined/.test(text)) return "newStudents";
+  if (/enrol|student|headcount|population|how many/.test(text)) return "enrolled";
+  return null;
+}
+function parseTime(text) {
+  let terms = null, termWord = null;
+  const termWords = ["fall", "autumn", "winter", "spring", "summer"].filter((word) => new RegExp("\\b" + word + "\\b").test(text));
+  if (termWords.length === 1) { termWord = termWords[0] === "autumn" ? "fall" : termWords[0]; terms = TERM_CODES[termWord]; }
+  const bothTerms = termWords.length > 1;
+  let academicYear = null, yearNote = null;
+  const rangeMatch = text.match(/\b(20\d\d)\s*[-\/–]\s*(?:20)?(\d\d)\b/);
+  const singleMatch = text.match(/\b(20\d\d)\b/);
+  if (rangeMatch) academicYear = rangeMatch[1] + "-" + rangeMatch[2];
+  else if (singleMatch) {
+    const year = +singleMatch[1];
+    const startYear = termWord === "spring" || termWord === "summer" ? year - 1 : year;
+    academicYear = startYear + "-" + String((startYear + 1) % 100).padStart(2, "0");
+    yearNote = termWord ? `Read ${termWord[0].toUpperCase() + termWord.slice(1)} ${year} as ${termWord[0].toUpperCase() + termWord.slice(1)} of academic year ${academicYear}.` : `Read ${year} as academic year ${academicYear} (Fall ${startYear} to Summer ${startYear + 1}).`;
+  } else if (/this (academic )?year|current (academic )?year|this term|current term/.test(text)) academicYear = null;
+  return {terms, termWord, academicYear, yearNote, bothTerms};
+}
+function parseQuestion(question, context) {
+  const text = question.toLowerCase().replace(/[’']/g, "'");
+  let institutionCodes = ALL_CODES.filter((code) => INSTITUTIONS[code].pattern.test(text));
+  const otherNamed = OTHER_INSTITUTIONS.filter((other) => other.pattern.test(text)).map((other) => other.name);
+  let metricKey = detectMetric(text);
+  let pair = detectPair(text);
+  if (pair && ((pair.num === "enrolled" && pair.den === "faculty") || (pair.num === "faculty" && pair.den === "enrolled"))) { metricKey = "ratio"; pair = null; }
+  if (pair) metricKey = "pair";
+  const matchedUnsupported = UNSUPPORTED.filter(([pattern]) => pattern.test(text));
+  const unsupported = matchedUnsupported.map(([, topic]) => topic);
+  const strongUnsupported = matchedUnsupported.filter(([, , strong]) => strong).map(([, topic]) => topic).filter((topic) => !(pair && topic === "splits by programme or college" && pair.den === "programs" && !/by (program|programme|major|college)|each (program|programme|major|college)|which (program|programme)/.test(text)));
+  const conflict = metricKey && !pair ? breakdownConflict(text, metricKey) : null;
+  if (conflict) strongUnsupported.push(conflict);
+  const timeEarly = parseTime(text);
+  const wantsTrend = (timeEarly.bothTerms && !/chang|increase|decrease|grow|declin|differ|compare|\bvs\b|versus|rise|rose|fell|drop/.test(text)) || /trend|over (the )?(years|time|terms)|by term|each term|every term|term by term|per term|history|side by side/.test(text);
+  const wantsChange = (timeEarly.bothTerms && /compar|differ|\bvs\b|versus/.test(text)) || /increase|decrease|grow|growth|chang|compared (to|with)|\bvs\.?\b|versus|than last|from last|year[- ]on[- ]year|\byoy\b|declin|went (up|down)|by how much|\brise\b|\brose\b|\bfall\b.*\bto\b.*\bspring\b|from fall|between fall|fell\b|differ|\bdrop(ped)? from/.test(text);
+  const wantsRank = /which (university|institution|one|academy|has)|highest|lowest|\bmost\b|\bleast\b|\btop\b|\brank|largest|smallest|biggest|all universities|all institutions|each university|every university|by university|per university|across|sector|in total|altogether|combined|overall|universities/.test(text);
+  const wantsShare = /%|percent|share|proportion|ratio|what part|\brate\b|how much of/.test(text);
+  const time = parseTime(text);
+  const relativeYear = !wantsChange && /last (academic )?year|previous (academic )?year/.test(text) ? -1 : 0;
+  let followUp = false;
+  if (!metricKey && context && !unsupported.length) { metricKey = context.metricKey; pair = context.pair || null; followUp = true; }
+  if (!institutionCodes.length && context && followUp && !wantsRank) institutionCodes = context.institutionCodes;
+  const base = {text, institutionCodes, otherNamed, unsupported, ...time, relativeYear, wantsShare: wantsShare || (followUp && context && context.wantsShare), rawText: text};
+  if (strongUnsupported.length) return {...base, unsupported: strongUnsupported, metricKey: null, mode: "unsupported"};
+  if (unsupported.length && (!metricKey || (metricKey === "enrolled" && !/enrol|student/.test(text)))) return {...base, metricKey: null, mode: "unsupported"};
+  if (!metricKey) return otherNamed.length ? {...base, metricKey: null, mode: "otherInstitution"} : null;
+  let mode = "single";
+  if (wantsTrend) mode = "trend";
+  else if (wantsChange) mode = "change";
+  else if (wantsRank || institutionCodes.length !== 1) mode = "rank";
+  if (followUp && context && !wantsTrend && !wantsChange && !wantsRank && institutionCodes.length === 1) mode = context.mode === "rank" ? "single" : context.mode;
+  if (followUp && context && context.mode === "change" && wantsRank && !wantsTrend) mode = "change";
+  base.wantsYear = YOY_PATTERN.test(text) || Boolean(followUp && context && context.wantsYear && mode === "change");
+  if (/dropout rate|attrition rate|leaver rate/.test(text)) base.wantsShare = true;
+  return {...base, metricKey, mode, pair, metric: pair ? pairMetric(pair) : METRICS[metricKey]};
+}
+
+// ---------- answers ----------
+function noDataAnswer(codes, metric, academicYear, terms, extraNotes = []) {
+  const names = listNames(codes.map((code) => INSTITUTIONS[code].name));
+  const years = codes.length === 1 ? yearsWithData(codes[0], metric) : [];
+  const when = (terms ? (terms.map((suffix) => ({"01": "Fall", "02": "Winter", "03": "Spring", "04": "Summer 1", "05": "Summer 2"}[suffix])).join(" or ")) + " " : "") + (academicYear || "");
+  let headline;
+  if (codes.length === 1 && codes[0] === "RCU" && (metric.field === "enrolledStudents" || metric.base || metric.isRatio))
+    headline = metric.isRatio ? "Ridgecrest did not include enrolment files in these submissions, so there are no student numbers to work out students per faculty member for Ridgecrest." : `Ridgecrest did not include enrolment files in these submissions, so I can't show ${metric.label.toLowerCase()} for Ridgecrest.`;
+  else if (years.length) headline = `There are no ${metric.noun} figures for ${names}${when.trim() ? " in " + when.trim() : ""}. Figures are available for ${listNames(years)}.`;
+  else headline = `${names} did not submit ${metric.noun} figures in these files, so I can't answer this.`;
+  const notes = extraNotes.filter((note) => !(codes[0] === "RCU" && note.startsWith("Ridgecrest did not include")));
+  if (metric.isRatio && codes.length === 1) {
+    const facts = INSTITUTION_FACTS[codes[0]];
+    if (facts?.reportedRatio) notes.push(`${INSTITUTIONS[codes[0]].name} reports its own ratio as ${facts.reportedRatio} students per faculty member (${facts.reportedYear}), in its institution overview submission.`);
+  }
+  return {source: "data", headline, figures: [], notes, steps: ["Checked every 2025-26 submission from this university for this measure."], sql: "", sources: []};
+}
+
+function ratioDetails(row) {
+  const students = row.enrolledStudents, full = row.facultyFullTime || 0, part = row.facultyPartTime || 0, total = row.facultyTotal;
+  return {students, full, part, total, value: students / total};
+}
+
+function termSeries(code, metric, useShare, highlightLabel) {
+  let items;
+  if (metric.kind === "census") items = censusRows(code, metric).map((row) => ({label: termLabel(row), amount: censusValue(metric, row, useShare)}));
+  else if (metric.kind === "flow") items = rowsFor(code).filter((row) => row[metric.field] != null).map((row) => ({label: termLabel(row), amount: row[metric.field], note: row.admissionsRepeat && metric.admissions ? "repeats Fall" : ""}));
+  else items = Object.entries(INSTITUTION_FACTS[code]?.byTerm?.[metric.key] || {}).map(([period, amount]) => ({label: TERM_ROWS.find((row) => row.periodCode === period) ? termLabel(TERM_ROWS.find((row) => row.periodCode === period)) : period, amount, note: "submission"}));
+  if (items.length < 2) return null;
+  items.forEach((item) => { item.highlight = item.label === highlightLabel; });
+  if (!items.some((item) => item.highlight)) items[items.length - 1].highlight = true;
+  return {title: (useShare ? metric.label + " share" : metric.label) + " by term, " + INSTITUTIONS[code].short, unit: useShare ? "percent" : metric.money ? "money" : metric.isRatio ? "ratio" : "count", chart: "column", items};
+}
+
+function answerSingle(parsed) {
+  const metric = METRICS[parsed.metricKey];
+  const code = parsed.institutionCodes[0], institution = INSTITUTIONS[code];
+  const notes = [], steps = [`Matched “${institution.name}”.`], figures = [];
+  if (parsed.yearNote) notes.push(parsed.yearNote);
+  let academicYear = parsed.academicYear;
+  if (metric.kind === "census") {
+    if (parsed.relativeYear) { const latest = censusRow(code, metric); academicYear = latest ? previousAcademicYear(latest.academicYear) : null; }
+    const row = censusRow(code, metric, academicYear, parsed.terms);
+    if (!row) return noDataAnswer([code], metric, academicYear, parsed.terms, coverageNotes(metric, code, null, academicYear));
+    const useShare = metric.isShare && parsed.wantsShare;
+    const value = censusValue(metric, row, useShare);
+    const otherRow = rowsFor(code).find((candidate) => candidate !== row && candidate.academicYear === row.academicYear && censusValue(metric, candidate, useShare) != null && ["01", "03"].includes(termSuffix(candidate)));
+    let headline;
+    if (metric.isRatio) {
+      const detail = ratioDetails(row);
+      headline = `${institution.name} has about **${Math.round(detail.value)} students per faculty member** in ${termLabel(row)}: ${formatCount(detail.students)} students and ${formatCount(detail.total)} faculty members. That is 1 faculty member for every ${formatRatio(detail.value)} students.`;
+      figures.push({label: "Students per faculty member", value: formatRatio(detail.value), sub: termLabel(row)});
+      figures.push({label: "Enrolled students", value: formatCount(detail.students), sub: termLabel(row)});
+      figures.push({label: "Faculty members", value: formatCount(detail.total), sub: `${formatCount(detail.full)} full-time · ${formatCount(detail.part)} part-time`});
+      const facts = INSTITUTION_FACTS[code];
+      if (facts?.reportedRatio) {
+        const sameYearOther = facts.reportedYear === row.academicYear ? rowsFor(code).find((other) => other !== row && other.academicYear === row.academicYear && censusValue(metric, other) != null && Math.abs(censusValue(metric, other) - facts.reportedRatio) <= 0.1) : null;
+        notes.push(`${institution.name} reports its own ratio as ${facts.reportedRatio} students per faculty member for ${facts.reportedYear}. ${Math.abs(facts.reportedRatio - detail.value) <= 0.1 ? "That matches this calculation." : sameYearOther ? `That matches the ${termLabel(sameYearOther)} calculation (${formatRatio(censusValue(metric, sameYearOther))}).` : facts.reportedYear !== row.academicYear ? "That is for a different year, and the university may count faculty differently." : "The university may count faculty differently."}`);
+      }
+      steps.push(`Used ${termLabel(row)}, the term with both enrolment and teaching workload submissions.`, `Students per faculty member = ${formatCount(detail.students)} ÷ ${formatCount(detail.total)} = ${formatRatio(detail.value)}.`);
+    } else if (useShare) {
+      headline = `**${formatPercent(value)}** of enrolled students at ${institution.name} ${metric.sharePhrase} in ${termLabel(row)} (${formatCount(row[metric.field])} of ${formatCount(row[metric.base])}).`;
+      figures.push({label: metric.label + " share", value: formatPercent(value), sub: termLabel(row)});
+      figures.push({label: metric.label, value: formatCount(row[metric.field]), sub: "of " + formatCount(row[metric.base]) + " enrolled"});
+      steps.push(`Share = ${formatCount(row[metric.field])} ÷ ${formatCount(row[metric.base])} enrolled = ${formatPercent(value, 2)}.`);
+    } else if (metric.money) {
+      headline = `${institution.name} reported **${formatAed(value)}** in scholarship awards for ${termLabel(row)}, across ${formatCount(row.scholarshipRecords)} scholarship holders.`;
+      figures.push({label: metric.label, value: formatAed(value), sub: termLabel(row)});
+      figures.push({label: "Scholarship holders", value: formatCount(row.scholarshipRecords), sub: "average " + formatAed(value / row.scholarshipRecords)});
+    } else {
+      const share = metric.base ? row[metric.field] / row[metric.base] : null;
+      headline = `${institution.name} had **${formatCount(value)}** ${metric.noun} in ${termLabel(row)}${share != null ? `, ${formatPercent(share)} of ${formatCount(row[metric.base])} enrolled` : ""}.`;
+      figures.push({label: metric.label, value: formatCount(value), sub: termLabel(row)});
+      if (share != null) figures.push({label: "Share of enrolled", value: formatPercent(share), sub: "of " + formatCount(row[metric.base])});
+      if (metric === METRICS.faculty) figures.push({label: "Full-time / part-time", value: formatCount(row.facultyFullTime || 0) + " / " + formatCount(row.facultyPartTime || 0), sub: termLabel(row)});
+      if (metric === METRICS.faculty && row.enrolledStudents != null) figures.push({label: "Students per faculty member", value: formatRatio(row.enrolledStudents / row.facultyTotal), sub: formatCount(row.enrolledStudents) + " students"});
+    }
+    if (otherRow && !metric.isRatio) {
+      const otherValue = censusValue(metric, otherRow, useShare);
+      const [earlier, later] = otherRow.periodCode < row.periodCode ? [otherRow, row] : [row, otherRow];
+      const earlierValue = earlier === row ? value : otherValue, laterValue = later === row ? value : otherValue;
+      const change = useShare ? laterValue - earlierValue : (laterValue - earlierValue) / earlierValue;
+      figures.push({label: `${earlier.termName} → ${later.termName}`, value: useShare ? formatPoints(change) : formatSignedPercent(change), trend: change >= 0 ? "up" : "down", sub: useShare ? `${formatPercent(earlierValue)} → ${formatPercent(laterValue)}` : `${formatValue(metric, earlierValue)} → ${formatValue(metric, laterValue)}`});
+    }
+    if (!parsed.terms && !metric.isRatio) steps.push(`Used ${termLabel(row)} for ${row.academicYear} (Fall when available, otherwise Spring).`);
+    if (parsed.terms && parsed.terms.length && !parsed.terms.includes(termSuffix(row))) notes.push(`No ${parsed.termWord} figure, so ${termLabel(row)} is shown.`);
+    steps.push(metric.definition);
+    if (parsed.metricKey === "scholarship" && row.scholarshipRecords > row[metric.field]) notes.push(`${formatCount(row.scholarshipRecords - row[metric.field])} scholarship records in ${termLabel(row)} are for students who aren't in that term's enrolment file, so they are left out.`);
+    notes.push(...coverageNotes(metric, code, row, row.academicYear).filter((note) => !note.startsWith("Ridgecrest did not include")));
+    return {source: "data", headline, figures, notes, steps, sql: "", sources: [], series: termSeries(code, metric, useShare, termLabel(row))};
+  }
+  if (metric.kind === "yearly") {
+    const yearly = yearlyValue(code, metric, academicYear);
+    if (!yearly) return noDataAnswer([code], metric, academicYear, null);
+    const byTerm = INSTITUTION_FACTS[code].byTerm[metric.key];
+    figures.push({label: metric.label, value: formatCount(yearly.value), sub: yearly.year});
+    Object.entries(byTerm).forEach(([period, amount]) => figures.push({label: (period.endsWith("01") ? "Fall" : "Spring") + " submission", value: formatCount(amount), sub: "listed"}));
+    steps.push(metric.definition, "Titles that appear in both the Fall and Spring submissions are counted once.");
+    if (Object.keys(byTerm).length === 1) notes.push(`${institution.name} submitted this only in ${Object.keys(byTerm)[0].endsWith("01") ? "Fall" : "Spring"} 2025-26.`);
+    return {source: "data", headline: `${institution.name} reported **${formatCount(yearly.value)}** ${metric.noun} in its ${yearly.year} submissions.`, figures: figures.slice(0, 3), notes, steps, sql: "", sources: [], series: termSeries(code, metric, false, null)};
+  }
+  // flow
+  if (!academicYear) { const years = flowYears(code, metric, parsed.terms); academicYear = years[years.length - 1] || null; if (academicYear && parsed.relativeYear) academicYear = previousAcademicYear(academicYear); }
+  const total = academicYear && flowValue(code, metric, academicYear, parsed.terms);
+  if (!total) return noDataAnswer([code], metric, academicYear, parsed.terms, coverageNotes(metric, code, null, academicYear));
+  const terms = total.rows.map((row) => row.termName).join(" + ");
+  const period = parsed.terms ? `${terms} ${academicYear}` : academicYear;
+  let headline = `${institution.name} recorded **${formatCount(total.value)}** ${metric.noun} in ${period}${parsed.terms ? "" : ` (${terms})`}.`;
+  if (metric === METRICS.graduates) headline = `**${formatCount(total.value)}** students graduated from ${institution.name} in ${period}${parsed.terms ? "" : ` (${terms})`}.`;
+  if (metric === METRICS.leavers) headline = `**${formatCount(total.value)}** students left ${institution.name} in ${period}${parsed.terms ? "" : ` (${terms})`}: dismissed or withdrew.`;
+  figures.push({label: metric.label, value: formatCount(total.value), sub: academicYear + " · " + terms});
+  if (metric.rateOver) {
+    const base = flowValue(code, METRICS[metric.rateOver === "applicants" ? "applicants" : "accepted"], academicYear, parsed.terms);
+    if (base && base.value) { const rate = total.value / base.value; figures.push({label: metric.rateLabel, value: formatPercent(rate), sub: `${formatCount(total.value)} of ${formatCount(base.value)}`}); if (parsed.wantsShare) headline = `The ${metric.rateLabel.toLowerCase()} at ${institution.name} was **${formatPercent(rate)}** in ${period} (${formatCount(total.value)} of ${formatCount(base.value)}).`; }
+  }
+  if (metric.rateOverEnrolled) {
+    const census = censusRow(code, METRICS.enrolled, academicYear);
+    if (census) {
+      const rate = total.value / census.enrolledStudents;
+      figures.push({label: metric.rateLabel, value: formatPercent(rate), sub: "of " + formatCount(census.enrolledStudents) + " in " + termLabel(census)});
+      if (parsed.wantsShare) headline = `**${formatPercent(rate)}** of students left ${institution.name} in ${period} (${formatCount(total.value)} of ${formatCount(census.enrolledStudents)} enrolled in ${termLabel(census)}), counting students who were dismissed or withdrew.`;
+    }
+    const leave = flowValue(code, {field: "leaveOfAbsence"}, academicYear, parsed.terms);
+    if (leave) notes.push(`A further ${formatCount(leave.value)} students took a leave of absence in ${academicYear}; they are not counted as leaving.`);
+    const facts = INSTITUTION_FACTS[code];
+    if (facts?.reportedDropoutPercent != null) notes.push(`${institution.name} reports its own dropout rate as ${facts.reportedDropoutPercent}% for ${facts.reportedYear}.`);
+  }
+  if (metric.kind === "flow" && !parsed.terms) {
+    const suffixes = total.rows.map(termSuffix);
+    const repeated = rowsFor(code).filter((row) => row.academicYear === academicYear && metric.admissions && row.admissionsRepeat).map(termSuffix);
+    const missing = ["01", "03"].filter((suffix) => !suffixes.includes(suffix) && !repeated.includes(suffix)).map((suffix) => suffix === "01" ? "Fall" : "Spring");
+    if (missing.length) notes.push(`The files hold no ${missing.join(" or ")} ${academicYear} ${metric.noun} for ${institution.short}, so this total covers ${terms} only.${(metric === METRICS.graduates || metric === METRICS.leavers || metric === METRICS.onLeave) && academicYear === "2025-26" && missing.includes("Spring") ? " Universities report these a term later, so Spring 2025-26 will come with the next submission." : ""}`);
+  }
+  steps.push(parsed.terms ? `Took the ${parsed.termWord} term of ${academicYear}.` : `Added up the terms in ${academicYear}: ${terms}.`, metric.definition);
+  notes.push(...coverageNotes(metric, code, total.rows.find((row) => row.admissionsRepeat) || null, academicYear).filter((note) => !(note.startsWith("Westvale's Spring") && !parsed.terms && !total.rows.some((row) => row.admissionsRepeat))));
+  if (metric.admissions && code === "WVU" && !parsed.terms) notes.push("Westvale's Spring 2025-26 admissions file repeats its Fall applicant and offer numbers, so the year total counts Fall only.");
+  return {source: "data", headline, figures: figures.slice(0, 3), notes: [...new Set(notes)], steps, sql: "", sources: [], series: termSeries(code, metric, false, null)};
+}
+
+// ---------- comparisons over time ----------
+const YOY_PATTERN = /year[- ]on[- ]year|\byoy\b|last (academic )?year|previous (academic )?year|prior year|a year (ago|earlier|before)|annual(ly)? change|than last|over the (past |last )?year|2024|2023/;
+const pointDisplay = (unit, value) => unit === "percent" ? formatPercent(value) : unit === "money" ? formatAed(value) : unit === "ratio" ? formatRatio(value) : formatCount(value);
+function unitFor(metric, useShare) { return useShare ? "percent" : metric.money ? "money" : metric.isRatio ? "ratio" : "count"; }
+
+// The university's own earlier figure from its overview submission, where there is one
+function reportedPoint(code, metric, useShare) {
+  const facts = INSTITUTION_FACTS[code];
+  if (!facts) return null;
+  if (metric.isRatio && facts.reportedRatio != null) return {label: facts.reportedYear + " (own figure)", academicYear: facts.reportedYear, value: facts.reportedRatio, reported: true};
+  if (metric === METRICS.leavers && useShare && facts.reportedDropoutPercent != null) return {label: facts.reportedYear + " (own figure)", academicYear: facts.reportedYear, value: facts.reportedDropoutPercent / 100, reported: true};
+  return null;
+}
+// The figure for a whole academic year (census: Fall, else Spring; flow: sum of terms; yearly: as reported)
+function yearPoint(code, metric, academicYear, terms, useShare) {
+  if (metric.kind === "census") {
+    const row = censusRow(code, metric, academicYear, terms);
+    const value = row && censusValue(metric, row, useShare);
+    return value == null ? null : {label: termLabel(row), academicYear: row.academicYear, value, row};
+  }
+  if (metric.kind === "yearly") { const yearly = yearlyValue(code, metric, academicYear); return yearly ? {label: yearly.year, academicYear: yearly.year, value: yearly.value} : null; }
+  const year = academicYear || flowYears(code, metric, terms).slice(-1)[0];
+  const total = year && flowValue(code, metric, year, terms);
+  if (!total) return null;
+  const termText = total.rows.map((row) => row.termName).join(" + ");
+  if (useShare && metric.rateOverEnrolled) {
+    const census = censusRow(code, METRICS.enrolled, year);
+    return census ? {label: `${year} (${termText})`, academicYear: year, value: total.value / census.enrolledStudents, rows: total.rows} : null;
+  }
+  if (useShare && metric.rateOver) {
+    const base = flowValue(code, METRICS[metric.rateOver === "applicants" ? "applicants" : "accepted"], year, terms);
+    return base ? {label: `${year} (${termText})`, academicYear: year, value: total.value / base.value, rows: total.rows} : null;
+  }
+  return {label: `${year} (${termText})`, academicYear: year, value: total.value, rows: total.rows};
+}
+// Every term with a figure, for term-to-term comparisons
+function termPoints(code, metric, useShare) {
+  if (metric.kind === "census") return censusRows(code, metric).filter((row) => ["01", "03"].includes(termSuffix(row))).map((row) => ({label: termLabel(row), academicYear: row.academicYear, value: censusValue(metric, row, useShare), row}));
+  if (metric.kind === "flow" && !useShare) return rowsFor(code).filter((row) => row[metric.field] != null && ["01", "03"].includes(termSuffix(row)) && !(metric.admissions && row.admissionsRepeat)).map((row) => ({label: termLabel(row), academicYear: row.academicYear, value: row[metric.field], row}));
+  return [];
+}
+
+// Finds the best available comparison. Order: same term a year earlier, the university's own earlier figure, then the previous term.
+function changeFor(code, metric, parsed, useShare) {
+  const wantsYear = parsed.wantsYear || YOY_PATTERN.test(parsed.rawText || "");
+  const notes = [];
+  const reported = reportedPoint(code, metric, useShare);
+  const current = yearPoint(code, metric, parsed.academicYear, parsed.terms, useShare);
+  if (metric.kind === "flow" && current) {
+    const priorYear = previousAcademicYear(current.academicYear);
+    const currentTerms = current.rows.map(termSuffix);
+    const priorTerms = flowRows(code, metric, priorYear).map(termSuffix);
+    const shared = currentTerms.filter((suffix) => priorTerms.includes(suffix));
+    if (shared.length) {
+      const now = yearPoint(code, metric, current.academicYear, shared, useShare), before = yearPoint(code, metric, priorYear, shared, useShare);
+      if (now && before) {
+        const sharedNames = now.rows.map((row) => row.termName).join(" + ");
+        if (shared.length < Math.max(currentTerms.length, priorTerms.length)) notes.push(`Only terms in the files for both years are compared: ${sharedNames}.`);
+        return {from: {...before, label: `${sharedNames} ${priorYear}`}, to: {...now, label: `${sharedNames} ${current.academicYear}`}, basis: "same terms a year earlier", kind: "year", notes};
+      }
+    }
+  }
+  if (metric.kind === "census" && current) {
+    const sameTermLastYear = rowsFor(code).find((row) => row.academicYear === previousAcademicYear(current.academicYear) && termSuffix(row) === termSuffix(current.row) && censusValue(metric, row, useShare) != null);
+    if (sameTermLastYear) return {from: {label: termLabel(sameTermLastYear), academicYear: sameTermLastYear.academicYear, value: censusValue(metric, sameTermLastYear, useShare)}, to: current, basis: "same term a year earlier", kind: "year", notes};
+  }
+  if (current && reported && reported.academicYear < current.academicYear && (wantsYear || termPoints(code, metric, useShare).length < 2)) {
+    notes.push(`${INSTITUTIONS[code].name}'s ${reported.academicYear} figure (${pointDisplay(unitFor(metric, useShare), reported.value)}) is its own, from its institution overview. The ${current.academicYear} figure is calculated from the submitted files. The university may count differently, so treat the change as indicative.`);
+    if (metric.isRatio) notes.push(`For reference, Lakemont's own ${INSTITUTION_FACTS.LKU.reportedYear} figure (${INSTITUTION_FACTS.LKU.reportedRatio}) matches the calculation from its files exactly, so the method is the same one universities use.`);
+    return {from: reported, to: current, basis: `university's own ${reported.academicYear} figure`, kind: "year", notes};
+  }
+  const points = termPoints(code, metric, useShare).filter((point) => !parsed.academicYear || point.academicYear === parsed.academicYear);
+  if (points.length >= 2) {
+    const later = parsed.terms ? points.filter((point) => parsed.terms.includes(termSuffix(point.row))).pop() || points[points.length - 1] : points[points.length - 1];
+    const earlier = points[points.indexOf(later) - 1] || points[0];
+    if (earlier !== later) {
+      if (wantsYear) notes.push(`The files have no ${previousAcademicYear(later.academicYear)} ${metric.isRatio ? "student or faculty" : metric.label.toLowerCase()} figures for ${INSTITUTIONS[code].short}${reported && reported.academicYear >= later.academicYear ? ` and its own figure is also for ${reported.academicYear}` : ""}, so the closest comparison is ${earlier.row.termName} to ${later.row.termName}.`);
+      if (metric.kind === "flow" && metric !== METRICS.newStudents) notes.push("Each term's figure counts what happened in that term.");
+      return {from: earlier, to: later, basis: "previous term", kind: "term", notes};
+    }
+  }
+  const reason = !current ? "no figures" : metric.kind === "yearly" ? "These figures only exist for 2025-26, so there is nothing earlier to compare with." : `There is only one ${metric.kind === "flow" ? "period" : "term"} of figures for ${INSTITUTIONS[code].name} (${current.label}) and no earlier figure, so there is nothing to compare it with.`;
+  return {none: true, reason, current};
+}
+
+function describeChange(change, unit) {
+  const difference = change.to.value - change.from.value;
+  const relative = change.from.value ? difference / change.from.value : null;
+  const direction = difference > 0 ? "rose" : difference < 0 ? "fell" : "was unchanged";
+  const amount = unit === "percent" ? `${Math.abs(difference * 100).toFixed(1)} percentage points` : unit === "money" ? formatAed(Math.abs(difference)) : unit === "ratio" ? formatRatio(Math.abs(difference)) : formatCount(Math.abs(difference));
+  const compact = unit === "percent" ? formatPoints(difference) : relative == null ? "–" : formatSignedPercent(relative);
+  return {difference, relative, direction, amount, compact};
+}
+
+function answerChange(parsed) {
+  const metric = METRICS[parsed.metricKey];
+  if (parsed.institutionCodes.length !== 1) return answerChangeAcross(parsed);
+  const code = parsed.institutionCodes[0], institution = INSTITUTIONS[code];
+  const useShare = (metric.isShare && parsed.wantsShare) || (metric.rateOverEnrolled && parsed.wantsShare) || (metric.rateOver && parsed.wantsShare);
+  const unit = unitFor(metric, useShare);
+  const change = changeFor(code, metric, parsed, useShare);
+  if (change.none) {
+    if (!change.current) return noDataAnswer([code], metric, parsed.academicYear, parsed.terms, coverageNotes(metric, code, null));
+    const single = answerSingle({...parsed, mode: "single"});
+    return {...single, headline: change.reason + " " + single.headline};
+  }
+  const show = (value) => pointDisplay(unit, value);
+  const described = describeChange(change, unit);
+  const name = useShare ? (metric.isShare ? `The share of students who ${metric.sharePhrase}` : metric.rateOverEnrolled ? "The share of students who left" : `The ${metric.rateLabel.toLowerCase()}`) : metric.label;
+  const headline = `${name} at ${institution.name} ${described.direction}${described.difference ? ` by **${described.amount}${unit !== "percent" && described.relative != null ? ` (${formatSignedPercent(described.relative)})` : ""}**` : ""}, from ${show(change.from.value)} in ${change.from.label} to ${show(change.to.value)} in ${change.to.label}.`;
+  const figures = [
+    {label: change.from.label, value: show(change.from.value), sub: change.from.reported ? "university's own figure" : ""},
+    {label: change.to.label, value: show(change.to.value), sub: change.from.reported ? "calculated from the files" : ""},
+    {label: "Change", value: described.compact, trend: described.difference >= 0 ? "up" : "down", sub: (unit === "percent" ? "" : (described.difference >= 0 ? "+" : "−") + described.amount + " · ") + change.basis}
+  ];
+  const steps = [`Matched “${institution.name}”.`, `Compared ${change.to.label} with the ${change.basis} (${change.from.label}).`, unit === "percent" ? `Change = ${formatPercent(change.to.value, 2)} − ${formatPercent(change.from.value, 2)}.` : `Change = (${show(change.to.value)} − ${show(change.from.value)}) ÷ ${show(change.from.value)} = ${described.compact}.`, metric.definition];
+  const notes = [...(parsed.yearNote ? [parsed.yearNote] : []), ...change.notes, ...coverageNotes(metric, code, change.to.row || null).filter((note) => !note.startsWith("Ridgecrest did not include"))];
+  const base = termSeries(code, metric, useShare && metric.isShare, change.to.label);
+  const twoPoint = {title: `${metric.label}${useShare && !metric.isShare ? " (rate)" : useShare ? " share" : ""}, ${institution.short}`, unit, chart: "column", items: [{label: change.from.label, amount: change.from.value}, {label: change.to.label, amount: change.to.value, highlight: true}]};
+  let series = base;
+  if (change.from.reported) series = base && !useShare ? {...base, items: [{label: change.from.label, amount: change.from.value}, ...base.items]} : twoPoint;
+  else if (!base || (useShare && !metric.isShare)) series = twoPoint;
+  return {source: "data", headline, figures, notes: [...new Set(notes)], steps, sql: "", sources: [], series};
+}
+
+function answerChangeAcross(parsed) {
+  const metric = METRICS[parsed.metricKey];
+  const scopeCodes = parsed.institutionCodes.length > 1 ? parsed.institutionCodes : ALL_CODES;
+  const useShare = (metric.isShare && parsed.wantsShare) || (metric.rateOverEnrolled && parsed.wantsShare) || (metric.rateOver && parsed.wantsShare);
+  const unit = unitFor(metric, useShare);
+  const show = (value) => pointDisplay(unit, value);
+  const results = scopeCodes.map((code) => ({code, change: changeFor(code, metric, parsed, useShare)}));
+  const done = results.filter((result) => !result.change.none);
+  const missing = results.filter((result) => result.change.none);
+  if (!done.length) {
+    const rank = answerRank({...parsed, mode: "rank"});
+    return {...rank, notes: [`None of the universities has two comparable figures for ${metric.label.toLowerCase()}, so here is the latest figure for each.`, ...rank.notes]};
+  }
+  const lines = done.map(({code, change}) => { const described = describeChange(change, unit); return {code, change, described}; }).sort((first, second) => (second.described.relative ?? second.described.difference) - (first.described.relative ?? first.described.difference));
+  const headline = `${metric.label}${useShare ? (metric.isShare ? " share" : " (rate)") : ""}, change by university: ` + lines.map(({code, change, described}) => `${INSTITUTIONS[code].short} ${show(change.from.value)} → ${show(change.to.value)} (**${described.compact}**, ${change.from.label} to ${change.to.label})`).join("; ") + (missing.length ? `. No comparison is possible for ${listNames(missing.map((result) => INSTITUTIONS[result.code].short))}.` : ".");
+  const rise = lines[0], fall = lines[lines.length - 1];
+  const figures = [{label: "Universities compared", value: `${done.length} of ${scopeCodes.length}`, sub: missing.length ? "see notes" : ""}];
+  if (lines.length > 1) figures.push({label: rise.described.difference > 0 ? "Biggest rise" : "Smallest fall", value: rise.described.compact, sub: INSTITUTIONS[rise.code].short, trend: rise.described.difference >= 0 ? "up" : "down"}, {label: fall.described.difference < 0 ? "Biggest fall" : "Smallest rise", value: fall.described.compact, sub: INSTITUTIONS[fall.code].short, trend: fall.described.difference >= 0 ? "up" : "down"});
+  const notes = [];
+  if (parsed.yearNote) notes.push(parsed.yearNote);
+  const byBasis = {};
+  lines.forEach(({code, change}) => { (byBasis[change.basis] = byBasis[change.basis] || []).push(INSTITUTIONS[code].short); });
+  if (Object.keys(byBasis).length > 1 || !byBasis["same term a year earlier"]) notes.push("Comparisons differ by university because the files hold different periods: " + Object.entries(byBasis).map(([basis, names]) => `${listNames(names)} against the ${basis}`).join("; ") + ".");
+  if (lines.some(({change}) => change.from.reported)) notes.push("Figures marked 'own figure' come from each university's institution overview. The later figures are calculated from the submitted files, so treat those changes as indicative.");
+  missing.forEach(({code, change}) => notes.push(`${INSTITUTIONS[code].short}: ${change.current ? change.reason : code === "RCU" && (metric.field === "enrolledStudents" || metric.base || metric.isRatio || metric.rateOverEnrolled) ? "no enrolment files, so it can't be calculated." : "no figures in the files."}`));
+  return {
+    source: "data", headline, figures, notes: [...new Set(notes)],
+    series: {title: `Change in ${metric.label.replace(/^[A-Z]/, (letter) => letter.toLowerCase())}${useShare ? (metric.isShare ? " share" : " (rate)") : ""} by university`, unit: unit === "percent" ? "points" : "change", chart: "bar", items: lines.map(({code, change, described}) => ({label: INSTITUTIONS[code].short, amount: unit === "percent" ? described.difference : described.relative, highlight: false, note: `${show(change.from.value)} → ${show(change.to.value)}`})).concat(missing.map(({code}) => ({label: INSTITUTIONS[code].short, amount: null, missing: true})))},
+    steps: ["For each university, used the same term a year earlier where the files have it, otherwise the university's own earlier figure, otherwise the previous term.", metric.definition],
+    sql: "", sources: []
+  };
+}
+
+// ---------- any "X per Y" calculation ----------
+const PAIR_NAMES = {
+  enrolled: ["students", "student"], faculty: ["faculty members", "faculty member"], graduates: ["graduates", "graduate"], applicants: ["applicants", "applicant"],
+  accepted: ["offers", "offer"], intake: ["accepted applicants who enrolled", "accepted applicant who enrolled"], newStudents: ["new students", "new student"], leavers: ["students who left", "student who left"],
+  internships: ["internships", "internship"], publications: ["publications", "publication"], research: ["research projects", "research project"], programs: ["programmes", "programme"],
+  female: ["female students", "female student"], male: ["male students", "male student"], national: ["national students", "national student"], scholarship: ["scholarship holders", "scholarship holder"],
+  scholarshipAmount: ["dollars in scholarships", "dollar"], onLeave: ["students on leave", "student on leave"], transfers: ["transfers", "transfer"]
+};
+const PAIR_TERMS = [
+  [/scholarship (holders?|recipients?|students?)|students? (with|on|holding|receiving) (a )?scholarships?|sponsored students|recipients?|holders?/, "scholarship"],
+  [/scholarship|dollars?|money|award/, "scholarshipAmount"],
+  [/facult|professor|lecturer|instructor|teachers?|teaching staff|academic staff|tutors?/, "faculty"],
+  [/graduat|alumni/, "graduates"], [/applicants?|applications?/, "applicants"], [/offers?|acceptances?|accepted|admitted|admissions?/, "accepted"],
+  [/new students?|intake|first[- ]year|freshm/, "newStudents"], [/leavers?|drop ?outs?|left|withdr|dismiss/, "leavers"], [/leave of absence|on leave/, "onLeave"], [/transfer/, "transfers"],
+  [/intern/, "internships"], [/publications?|papers?|articles?/, "publications"], [/research|projects?/, "research"],
+  [/programmes?|programs?|majors?|degrees?/, "programs"], [/female|women|girls?/, "female"], [/\bmales?\b|\bmen\b|boys?/, "male"], [/\bnationals?\b|domestic/, "national"],
+  [/students?|enrol|headcount|learners?/, "enrolled"]
+];
+const pairSide = (fragment) => { for (const [pattern, key] of PAIR_TERMS) if (pattern.test(fragment)) return key; return null; };
+function detectPair(text) {
+  let left = null, right = null, match;
+  if ((match = text.match(/ratio (?:of|between) (.+?) (?:to|and|versus|vs\.?) (.+)/))) [left, right] = [match[1], match[2]];
+  else if ((match = text.match(/([a-z' -]+?) to ([a-z' -]+?) ratio/))) [left, right] = [match[1].split(" ").slice(-3).join(" "), match[2]];
+  else if ((match = text.match(/(.+?)\b(?:per|for every|for each|for one)\b (?!cent|term|semester|year|university|universities|institution|academy|campus)(.+)/))) [left, right] = [match[1], match[2]];
+  else if (/average|mean/.test(text) && /scholarship/.test(text) && !/students? (with|on|holding)/.test(text)) return {num: "scholarshipAmount", den: "scholarship"};
+  if (!left || !right) return null;
+  right = right.split(/\b(at|in|for|across|by|from|during|over|between|compared|vs|versus)\b/)[0];
+  const num = pairSide(left), den = pairSide(right);
+  if (!num || !den || num === den) return null;
+  return {num: num === "scholarshipAmount" && den === "enrolled" ? "scholarshipAmount" : num, den: num === "scholarshipAmount" && den === "enrolled" ? "scholarship" : den};
+}
+function pairMetric(pair) {
+  const [numPlural] = PAIR_NAMES[pair.num], [, denSingular] = PAIR_NAMES[pair.den];
+  const money = pair.num === "scholarshipAmount";
+  return {kind: "pair", pair, money, label: money ? `Average scholarship per ${denSingular}` : `${numPlural[0].toUpperCase() + numPlural.slice(1)} per ${denSingular}`, noun: money ? `average scholarship per ${denSingular}` : `${numPlural} per ${denSingular}`, definition: `${METRICS[pair.num].label} ÷ ${METRICS[pair.den].label.toLowerCase()}, both for the same period.`};
+}
+// value of one side for a term row (census) or a year (everything else)
+function sideValue(code, key, academicYear, terms, row) {
+  const metric = METRICS[key];
+  if (key === "scholarship" && row) return row.scholarshipRecords != null ? {value: row.scholarshipRecords, text: termLabel(row)} : null;
+  if (metric.kind === "census") {
+    const censusRowUsed = row || censusRow(code, metric, academicYear, terms);
+    const value = censusRowUsed && censusValue(metric, censusRowUsed, false);
+    return value == null ? null : {value, text: termLabel(censusRowUsed)};
+  }
+  if (metric.kind === "yearly") { const yearly = yearlyValue(code, metric, academicYear); return yearly ? {value: yearly.value, text: yearly.year + " submissions"} : null; }
+  const total = flowValue(code, metric, academicYear, terms);
+  return total ? {value: total.value, text: total.rows.map((each) => each.termName).join(" + ") + " " + academicYear} : null;
+}
+function pairPoint(code, pair, academicYear, terms, row) {
+  const bothCensus = METRICS[pair.num].kind === "census" && METRICS[pair.den].kind === "census";
+  if (bothCensus && !row) {
+    const rows = rowsFor(code).filter((each) => (!academicYear || each.academicYear === academicYear) && (!terms || terms.includes(termSuffix(each))) && ["01", "03"].includes(termSuffix(each)) && sideValue(code, pair.num, null, null, each) && sideValue(code, pair.den, null, null, each)?.value);
+    if (!rows.length) return null;
+    const year = academicYear || rows[rows.length - 1].academicYear;
+    const inYear = rows.filter((each) => each.academicYear === year);
+    row = inYear.find((each) => termSuffix(each) === "01") || inYear[0];
+  }
+  const years = academicYear ? [academicYear] : [...ACADEMIC_YEARS].reverse();
+  for (const year of years) {
+    const numerator = sideValue(code, pair.num, row ? row.academicYear : year, terms, row), denominator = sideValue(code, pair.den, row ? row.academicYear : year, terms, row);
+    if (numerator && denominator && denominator.value) return {value: numerator.value / denominator.value, numerator, denominator, label: row ? termLabel(row) : year, academicYear: row ? row.academicYear : year, row};
+    if (row) return null;
+  }
+  return null;
+}
+// value of one side within a single term row (yearly measures have no term values)
+function sideInTerm(key, row) {
+  const metric = METRICS[key];
+  if (key === "scholarship") return row.scholarshipRecords;
+  if (metric.kind === "yearly") return null;
+  if (metric.kind === "census") return censusValue(metric, row, false);
+  if (metric.admissions && row.admissionsRepeat) return null;
+  return row[metric.field];
+}
+function pairPoints(code, pair) {
+  return rowsFor(code).map((row) => {
+    const numerator = sideInTerm(pair.num, row), denominator = sideInTerm(pair.den, row);
+    if (numerator == null || !denominator) return null;
+    return {value: numerator / denominator, numerator: {value: numerator, text: termLabel(row)}, denominator: {value: denominator, text: termLabel(row)}, label: termLabel(row), academicYear: row.academicYear, row};
+  }).filter(Boolean);
+}
+function answerPair(parsed) {
+  const pair = parsed.pair, metric = pairMetric(pair);
+  const unit = metric.money ? "money" : "ratio";
+  const show = (value) => metric.money ? formatAed(value) : value >= 10 ? formatRatio(value) : value.toFixed(2);
+  const [numPlural, numSingular] = PAIR_NAMES[pair.num], [denPlural, denSingular] = PAIR_NAMES[pair.den];
+  const sentence = (point) => metric.money ? `**${show(point.value)}** per ${denSingular}` : `**${show(point.value)}** ${point.value === 1 ? numSingular : numPlural} per ${denSingular}`;
+  const working = (point) => `${metric.money ? formatAed(point.numerator.value) : formatCount(point.numerator.value)} ${metric.money ? "" : numPlural + " "}(${point.numerator.text}) ÷ ${formatCount(point.denominator.value)} ${denPlural} (${point.denominator.text})`.replace("  ", " ");
+  const notes = parsed.yearNote ? [parsed.yearNote] : [];
+  const steps = [metric.definition];
+  if (pair.den === "programs") notes.push("This is an average across programmes. A programme-by-programme split isn't in the files.");
+  if (pair.num === "scholarshipAmount") notes.push("Average = total scholarship amount ÷ students with a scholarship record in the same term." + (parsed.institutionCodes.includes("WVU") || parsed.institutionCodes.length !== 1 ? " Westvale reports full-year values each term, so its average is a yearly amount." : ""));
+  if (new Set([pair.num, pair.den].map((key) => METRICS[key].kind === "census")).size === 2) notes.push("Counts over a year are matched with the same academic year's Fall headcount (Spring when Fall is missing).");
+  const scopeCodes = parsed.institutionCodes.length > 1 ? parsed.institutionCodes : ALL_CODES;
+  if (parsed.institutionCodes.length !== 1 && parsed.mode !== "change") {
+    const entries = scopeCodes.map((code) => ({code, point: pairPoint(code, pair, parsed.academicYear, parsed.terms)}));
+    const present = entries.filter((entry) => entry.point).sort((first, second) => second.point.value - first.point.value);
+    const missing = entries.filter((entry) => !entry.point).map((entry) => INSTITUTIONS[entry.code].short);
+    if (!present.length) return {source: "data", headline: `${metric.label} can't be worked out for any of the universities: the files don't have both figures for the same period.`, figures: [], notes, steps, sql: "", sources: []};
+    const wantsLowest = /lowest|least|smallest|fewest/.test(parsed.rawText);
+    const leader = wantsLowest ? present[present.length - 1] : present[0];
+    const totalNum = present.reduce((sum, entry) => sum + entry.point.numerator.value, 0), totalDen = present.reduce((sum, entry) => sum + entry.point.denominator.value, 0);
+    const headline = (/highest|lowest|which|most|least|top/.test(parsed.rawText) ? `${INSTITUTIONS[leader.code].name} has the ${wantsLowest ? "lowest" : "highest"}: ${sentence(leader.point)} (${leader.point.label}). ` : "") + `${metric.label}: ` + present.map((entry) => `${INSTITUTIONS[entry.code].short} ${show(entry.point.value)} (${entry.point.label})`).join(", ") + (missing.length ? `. Not available for ${listNames(missing)}.` : ".");
+    present.forEach((entry) => steps.push(`${INSTITUTIONS[entry.code].short}: ${working(entry.point)} = ${show(entry.point.value)}.`));
+    if (missing.length) notes.push(`${listNames(missing)}: the files don't have both figures for the same period${missing.includes("RCU") && [pair.num, pair.den].some((key) => METRICS[key].field === "enrolledStudents" || METRICS[key].base || key === "scholarship" || key === "scholarshipAmount") ? " (Ridgecrest sent no enrolment or scholarship files)" : ""}.`);
+    return {source: "data", headline, figures: [{label: "Combined", value: show(totalNum / totalDen), sub: `${present.length} of ${scopeCodes.length} universities`}, ...(present.length > 1 ? [{label: "Highest", value: show(present[0].point.value), sub: INSTITUTIONS[present[0].code].short}, {label: "Lowest", value: show(present[present.length - 1].point.value), sub: INSTITUTIONS[present[present.length - 1].code].short}] : [])], notes, steps,
+      series: {title: metric.label + " by university", unit, chart: "bar", items: present.map((entry) => ({label: INSTITUTIONS[entry.code].short, amount: entry.point.value, highlight: entry === leader, note: entry.point.label})).concat(missing.map((name) => ({label: name, amount: null, missing: true})))}, sql: "", sources: []};
+  }
+  if (parsed.mode === "change") {
+    const lines = scopeCodes.filter((code) => parsed.institutionCodes.length !== 1 || code === parsed.institutionCodes[0]).map((code) => {
+      const yearPoints = ACADEMIC_YEARS.map((year) => pairPoint(code, pair, year)).filter(Boolean);
+      const termPoints = pairPoints(code, pair).filter((point) => ["01", "03"].includes(termSuffix(point.row)));
+      const points = yearPoints.length >= 2 && (parsed.wantsYear || YOY_PATTERN.test(parsed.rawText) || termPoints.length < 2) ? yearPoints : termPoints;
+      return points.length >= 2 ? {code, from: points[points.length - 2], to: points[points.length - 1]} : {code, none: true};
+    });
+    const done = lines.filter((line) => !line.none);
+    if (!done.length) return {source: "data", headline: `${metric.label} has only one period of figures${parsed.institutionCodes.length === 1 ? " for " + INSTITUTIONS[parsed.institutionCodes[0]].name : ""}, so there is no change to show. ${parsed.institutionCodes.length === 1 && pairPoint(parsed.institutionCodes[0], pair) ? "The latest is " + sentence(pairPoint(parsed.institutionCodes[0], pair)) + " (" + pairPoint(parsed.institutionCodes[0], pair).label + ")." : ""}`.trim(), figures: [], notes, steps, sql: "", sources: []};
+    if ((parsed.wantsYear || YOY_PATTERN.test(parsed.rawText)) && done.every((line) => line.from.academicYear === line.to.academicYear)) notes.push("The files have no figures for both parts of this calculation in an earlier year, so the closest comparison is Fall to Spring 2025-26.");
+    const headline = `${metric.label}, change: ` + done.map((line) => `${parsed.institutionCodes.length === 1 ? "" : INSTITUTIONS[line.code].short + " "}${show(line.from.value)} in ${line.from.label} → **${show(line.to.value)}** in ${line.to.label} (${formatSignedPercent((line.to.value - line.from.value) / line.from.value)})`).join("; ") + ".";
+    done.forEach((line) => steps.push(`${INSTITUTIONS[line.code].short} ${line.from.label}: ${working(line.from)} = ${show(line.from.value)}; ${line.to.label}: ${working(line.to)} = ${show(line.to.value)}.`));
+    const missing = lines.filter((line) => line.none).map((line) => INSTITUTIONS[line.code].short);
+    if (missing.length && parsed.institutionCodes.length !== 1) notes.push(`No change can be worked out for ${listNames(missing)}: only one period, or the files lack one of the two figures.`);
+    const series = done.length === 1 ? {title: metric.label + ", " + INSTITUTIONS[done[0].code].short, unit, chart: "column", items: [{label: done[0].from.label, amount: done[0].from.value}, {label: done[0].to.label, amount: done[0].to.value, highlight: true}]} : {title: "Change in " + metric.label.toLowerCase(), unit: "change", chart: "bar", items: done.map((line) => ({label: INSTITUTIONS[line.code].short, amount: (line.to.value - line.from.value) / line.from.value, note: `${show(line.from.value)} → ${show(line.to.value)}`}))};
+    return {source: "data", headline, figures: done.length === 1 ? [{label: done[0].from.label, value: show(done[0].from.value)}, {label: done[0].to.label, value: show(done[0].to.value)}, {label: "Change", value: formatSignedPercent((done[0].to.value - done[0].from.value) / done[0].from.value), trend: done[0].to.value >= done[0].from.value ? "up" : "down"}] : [], notes, steps, series, sql: "", sources: []};
+  }
+  const code = parsed.institutionCodes[0], institution = INSTITUTIONS[code];
+  if (parsed.mode === "trend") {
+    const points = pairPoints(code, pair);
+    if (points.length >= 2) return {source: "data", headline: `${metric.label} at ${institution.name}: ` + points.map((point) => `${point.label} ${show(point.value)}`).join(", ") + ".", figures: [], notes, steps: [...steps, ...points.map((point) => `${point.label}: ${working(point)} = ${show(point.value)}.`)], series: {title: metric.label + ", " + institution.short, unit, chart: "column", items: points.map((point, index) => ({label: point.label, amount: point.value, highlight: index === points.length - 1}))}, sql: "", sources: []};
+  }
+  const point = pairPoint(code, pair, parsed.academicYear, parsed.terms);
+  if (!point) {
+    const which = [pair.num, pair.den].filter((key) => !sideValue(code, key, parsed.academicYear || "2025-26", parsed.terms)).map((key) => PAIR_NAMES[key][0]);
+    return {source: "data", headline: `${metric.label} can't be worked out for ${institution.name}: the files don't have ${which.length ? listNames(which) + " figures" : "both figures for the same period"}${code === "RCU" && which.some((name) => /students|scholarship/.test(name)) ? " (Ridgecrest sent no enrolment or scholarship files)" : ""}.`, figures: [], notes, steps, sql: "", sources: []};
+  }
+  steps.push(`${working(point)} = ${show(point.value)}.`);
+  const figures = [{label: metric.label, value: show(point.value), sub: point.label}, {label: METRICS[pair.num].label, value: metric.money ? formatAed(point.numerator.value) : formatCount(point.numerator.value), sub: point.numerator.text}, {label: METRICS[pair.den].label, value: formatCount(point.denominator.value), sub: point.denominator.text}];
+  if (pair.num === "scholarshipAmount") figures[2].label = "Scholarship holders";
+  const inverse = !metric.money && point.value < 1 && point.value > 0 ? ` That is 1 ${numSingular} for every ${formatRatio(1 / point.value)} ${denPlural}.` : "";
+  const points = pairPoints(code, pair);
+  return {source: "data", headline: `${institution.name} has ${sentence(point)} in ${point.label}.${inverse}`, figures, notes, steps, series: points.length >= 2 ? {title: metric.label + ", " + institution.short, unit, chart: "column", items: points.map((each) => ({label: each.label, amount: each.value, highlight: each.label === point.label}))} : null, sql: "", sources: []};
+}
+
+function answerRank(parsed) {
+  const metric = METRICS[parsed.metricKey];
+  const scopeCodes = parsed.institutionCodes.length > 1 ? parsed.institutionCodes : ALL_CODES;
+  const academicYear = parsed.academicYear || bestCoverageYear(metric, parsed.terms);
+  const useShare = (metric.isShare && (parsed.wantsShare || /highest|lowest/.test(parsed.rawText))) || (metric.rateOver && parsed.wantsShare) || (metric.rateOverEnrolled && parsed.wantsShare);
+  const entries = scopeCodes.map((code) => {
+    if (metric.kind === "census") {
+      const row = censusRow(code, metric, academicYear, parsed.terms);
+      if (!row) return {code, missing: true};
+      if (metric.isRatio) return {code, value: censusValue(metric, row), count: row.enrolledStudents, base: row.facultyTotal, term: termLabel(row)};
+      return {code, value: censusValue(metric, row, useShare), count: row[metric.field], base: metric.base ? row[metric.base] : null, term: termLabel(row)};
+    }
+    if (metric.kind === "yearly") { const yearly = yearlyValue(code, metric, academicYear); return yearly ? {code, value: yearly.value, count: yearly.value, term: yearly.year} : {code, missing: true}; }
+    const total = flowValue(code, metric, academicYear, parsed.terms);
+    if (!total) return {code, missing: true};
+    const termText = total.rows.map((row) => row.termName).join(" + ");
+    if (useShare && metric.rateOver) { const base = flowValue(code, METRICS[metric.rateOver === "applicants" ? "applicants" : "accepted"], academicYear, parsed.terms); return base ? {code, value: total.value / base.value, count: total.value, base: base.value, term: termText} : {code, missing: true}; }
+    if (useShare && metric.rateOverEnrolled) { const census = censusRow(code, METRICS.enrolled, academicYear); return census ? {code, value: total.value / census.enrolledStudents, count: total.value, base: census.enrolledStudents, term: termText} : {code, missing: true}; }
+    return {code, value: total.value, count: total.value, term: termText};
+  });
+  const present = entries.filter((entry) => !entry.missing).sort((first, second) => second.value - first.value);
+  const missing = entries.filter((entry) => entry.missing).map((entry) => entry.code);
+  if (!present.length) return noDataAnswer(scopeCodes, metric, academicYear, parsed.terms);
+  const display = (entry) => useShare ? formatPercent(entry.value) : formatValue(metric, entry.value);
+  const top = present[0], bottom = present[present.length - 1];
+  const wantsLowest = /lowest|least|smallest|fewest/.test(parsed.rawText);
+  const asksWhich = /highest|lowest|which|most|least|top|rank|largest|smallest|biggest|fewest/.test(parsed.rawText);
+  const leader = wantsLowest ? bottom : top;
+  const totalCount = present.reduce((sum, entry) => sum + entry.count, 0);
+  const totalBase = present.reduce((sum, entry) => sum + (entry.base || 0), 0);
+  const label = metric.isRatio ? "students per faculty member" : useShare ? (metric.isShare ? "share of students who " + metric.sharePhrase : metric.rateLabel.toLowerCase()) : metric.noun;
+  const period = (parsed.terms ? parsed.termWord[0].toUpperCase() + parsed.termWord.slice(1) + " " : "") + academicYear;
+  let headline;
+  if (present.length === 1) headline = `Only ${INSTITUTIONS[top.code].name} has ${metric.noun} figures for ${period}: **${display(top)}**${top.term && top.term !== academicYear ? ` (${top.term})` : ""}.`;
+  else if (asksWhich) headline = useShare || metric.isRatio || metric.money
+    ? `${INSTITUTIONS[leader.code].name} has the ${wantsLowest ? "lowest" : "highest"} ${metric.money ? "scholarship value" : label} in ${period}: **${display(leader)}**${leader.term && leader.term !== academicYear ? ` (${leader.term})` : ""}.`
+    : `${INSTITUTIONS[leader.code].name} has the ${wantsLowest ? "fewest" : "most"} ${metric.noun} in ${period}: **${display(leader)}**${leader.term && leader.term !== academicYear ? ` (${leader.term})` : ""}.`;
+  else if (parsed.institutionCodes.length > 1) headline = present.map((entry) => `${INSTITUTIONS[entry.code].name}: **${display(entry)}**`).join(", ") + ` (${label}, ${period}).`;
+  else if (metric.isRatio) headline = `Students per faculty member: ${present.map((entry, index) => `${INSTITUTIONS[entry.code].name} ${index === 0 ? "**" + display(entry) + "**" : display(entry)} (${entry.term})`).join(", ")}. Across these ${present.length} universities combined there are ${formatRatio(totalCount / totalBase)} students per faculty member.`;
+  else if (useShare && metric.rateOver) headline = `Across the ${present.length} universities with figures for ${period}, the combined ${metric.rateLabel.toLowerCase()} is **${formatPercent(totalCount / totalBase)}** (${formatCount(totalCount)} of ${formatCount(totalBase)}). By university: ${present.map((entry) => `${INSTITUTIONS[entry.code].short} ${display(entry)}`).join(", ")}.`;
+  else if (useShare) headline = `Across the ${present.length} universities with figures for ${period}, **${formatPercent(totalCount / totalBase)}** ${metric.isShare ? "of students " + metric.sharePhrase : "of students left"} (${formatCount(totalCount)} of ${formatCount(totalBase)}). By university: ${present.map((entry) => `${INSTITUTIONS[entry.code].short} ${display(entry)}`).join(", ")}.`;
+  else if (metric.money) headline = `Scholarship value reported for ${period}: ${present.map((entry, index) => `${INSTITUTIONS[entry.code].name} ${index === 0 ? "**" + display(entry) + "**" : display(entry)}${entry.term !== academicYear ? " (" + entry.term + ")" : ""}`).join(", ")}.`;
+  else headline = `The ${present.length} universities with figures for ${period} recorded **${formatCount(totalCount)}** ${metric.noun} in total${present.length > 1 ? ": " + present.map((entry) => `${INSTITUTIONS[entry.code].short} ${display(entry)}`).join(", ") : ""}.`;
+  const figures = [];
+  if (metric.money) figures.push({label: "Universities with figures", value: `${present.length} of ${scopeCodes.length}`, sub: "values are not added: see note"});
+  else if (metric.isRatio) figures.push({label: "All four combined", value: formatRatio(totalCount / totalBase), sub: `${present.length} of ${scopeCodes.length} universities`});
+  else figures.push({label: useShare ? "Combined rate" : "Total", value: useShare ? formatPercent(totalCount / totalBase) : formatValue(metric, totalCount), sub: `${present.length} of ${scopeCodes.length} universities`});
+  if (metric.isRatio) figures[0].label = "Combined";
+  if (present.length > 1) figures.push({label: "Highest", value: display(top), sub: INSTITUTIONS[top.code].short}, {label: "Lowest", value: display(bottom), sub: INSTITUTIONS[bottom.code].short});
+  const notes = [];
+  if (parsed.yearNote) notes.push(parsed.yearNote);
+  if (missing.length) notes.push(`No ${period} figures for ${metric.isRatio ? "students per faculty member" : metric.label.toLowerCase()} from ${listNames(missing.map((code) => INSTITUTIONS[code].short))}${missing.includes("RCU") && (metric.field === "enrolledStudents" || metric.base || metric.isRatio) ? " (Ridgecrest sent no enrolment files)" : ""}. ${!metric.isRatio && !metric.money && !useShare ? "The total covers only the universities with figures." : ""}`.trim());
+  if (metric.isRatio) {
+    const reported = scopeCodes.map((code) => `${INSTITUTIONS[code].short} ${INSTITUTION_FACTS[code].reportedRatio} (${INSTITUTION_FACTS[code].reportedYear})`).join(", ");
+    notes.push(`The universities' own reported ratios: ${reported}.`);
+    const termsUsed = [...new Set(present.map((entry) => entry.term))];
+    if (termsUsed.length > 1) notes.push("Each university uses its Fall term, or Spring when Fall is missing the student or faculty file: " + present.map((entry) => `${INSTITUTIONS[entry.code].short} ${entry.term}`).join(", ") + ".");
+  } else if (metric.kind === "census") {
+    const termsUsed = [...new Set(present.map((entry) => entry.term.split(" ")[0]))];
+    if (termsUsed.length > 1) notes.push("Terms differ by university: " + present.map((entry) => `${INSTITUTIONS[entry.code].short} ${entry.term}`).join(", ") + ".");
+  }
+  if (metric === METRICS.scholarshipAmount && present.some((entry) => entry.code === "WVU")) notes.push(coverageNotes(metric, "WVU")[0]);
+  if (metric.admissions && present.some((entry) => entry.code === "WVU") && !parsed.terms) notes.push("Westvale's Spring admissions file repeats its Fall numbers, so only Fall is counted for Westvale.");
+  if (metric.kind === "flow" && !parsed.terms) {
+    const partial = present.filter((entry) => !/Fall/.test(entry.term) || !/Spring/.test(entry.term)).map((entry) => `${INSTITUTIONS[entry.code].short} (${entry.term})`);
+    if (partial.length) notes.push("Some universities have only part of the year in the files: " + partial.join(", ") + ".");
+  }
+  return {
+    source: "data", headline, figures, notes,
+    series: {title: (metric.isRatio ? "Students per faculty member" : useShare ? (metric.isShare ? metric.label + " share" : metric.rateLabel) : metric.label) + ", " + period, unit: metric.isRatio ? "ratio" : useShare ? "percent" : metric.money ? "money" : "count", chart: "bar", items: present.map((entry) => ({label: INSTITUTIONS[entry.code].short, amount: entry.value, highlight: entry === leader, note: entry.term})).concat(missing.map((code) => ({label: INSTITUTIONS[code].short, amount: null, missing: true})))},
+    steps: [metric.kind === "census" ? (metric.isRatio ? "Took each university's Fall term, or Spring when Fall is missing the enrolment or teaching workload file." : `Took each university's ${parsed.terms ? parsed.termWord : "Fall"} ${academicYear} figure${parsed.terms ? "" : " (Spring when Fall is missing)"}.`) : metric.kind === "yearly" ? `Took each university's ${academicYear} submissions.` : `Added up each university's terms in ${academicYear}.`, metric.definition, useShare || metric.isRatio ? "The combined figure counts all students together, rather than averaging the universities' figures." : "Universities without figures are listed but not counted."],
+    sql: "", sources: []
+  };
+}
+
+function answerTrend(parsed) {
+  const metric = METRICS[parsed.metricKey];
+  if (!parsed.institutionCodes.length || parsed.institutionCodes.length > 1) {
+    const result = answerRank({...parsed, mode: "rank"});
+    result.notes = ["A term-by-term view needs one university. Here is the comparison across universities instead.", ...result.notes];
+    return result;
+  }
+  const code = parsed.institutionCodes[0], institution = INSTITUTIONS[code];
+  const useShare = metric.isShare && parsed.wantsShare;
+  const series = termSeries(code, metric, useShare, null);
+  if (!series) {
+    const single = answerSingle({...parsed, mode: "single"});
+    single.notes = [`There is only one term of ${metric.noun} figures for ${institution.name}, so there is nothing to show term by term.`, ...single.notes];
+    return single;
+  }
+  const display = (value) => useShare ? formatPercent(value) : formatValue(metric, value);
+  const first = series.items[0], last = series.items[series.items.length - 1];
+  const notes = [];
+  if (metric.kind === "flow") notes.push(metric === METRICS.graduates || metric === METRICS.leavers ? "Each bar is the term students graduated or left in, which can be earlier than the submission it came from." : "Each bar is one term's submission.");
+  notes.push(...coverageNotes(metric, code, null).filter((note) => !note.startsWith("Ridgecrest did not include")));
+  if (metric.admissions && code === "WVU") notes.push("Westvale's Spring 2025-26 admissions numbers repeat its Fall numbers.");
+  return {source: "data", headline: `${metric.label}${useShare ? " share" : ""} at ${institution.name}, term by term: ${series.items.map((item) => `${item.label} ${display(item.amount)}`).join(", ")}. The latest is **${display(last.amount)}** (${last.label}).`, figures: [], notes, series, steps: [`Matched “${institution.name}”.`, "Listed every term in the files that has this figure.", metric.definition], sql: "", sources: []};
+}
+
+function answerUnsupported(parsed) {
+  const topics = [...new Set(parsed.unsupported)];
+  return {source: "data", headline: `The submitted files don't cover ${listNames(topics)} in a way I can answer yet. I can answer questions about ${COVERED_TOPICS}.`, figures: [], notes: [], steps: [], sql: "", sources: []};
+}
+function answerOtherInstitution(parsed) {
+  return {source: "data", headline: `${listNames(parsed.otherNamed)} ${parsed.otherNamed.length > 1 ? "are" : "is"} not in these submissions. The data covers **Westvale University, Ridgecrest University, Seabright Maritime Academy and Lakemont University** for Fall and Spring 2025-26.`, figures: [], notes: [], steps: [], sql: "", sources: []};
+}
+
+function answerQuestion(parsed) {
+  if (parsed.mode === "unsupported") return answerUnsupported(parsed);
+  if (parsed.mode === "otherInstitution") return answerOtherInstitution(parsed);
+  if (parsed.otherNamed.length && !parsed.institutionCodes.length) return answerOtherInstitution(parsed);
+  const result = parsed.pair ? answerPair(parsed) : parsed.mode === "trend" ? answerTrend(parsed) : parsed.mode === "change" ? answerChange(parsed) : parsed.mode === "rank" ? answerRank(parsed) : answerSingle(parsed);
+  if (parsed.otherNamed.length) result.notes = [`${listNames(parsed.otherNamed)} ${parsed.otherNamed.length > 1 ? "are" : "is"} not in these submissions, so ${parsed.otherNamed.length > 1 ? "they are" : "it is"} left out.`, ...(result.notes || [])];
+  result.notes = [...new Set((result.notes || []).filter(Boolean))];
+  result.series = buildSeries(parsed, result);
+  return result;
+}
+
+// ---------- chart data for every answer ----------
+const CHART_TYPES = ["bar", "column", "line", "donut", "table"];
+function chartRequested(text) {
+  if (/\b(pie|donut|doughnut)\b/.test(text)) return "donut";
+  if (/\bline\b/.test(text)) return "line";
+  if (/\bcolumn|vertical\b/.test(text)) return "column";
+  if (/\bbar\b|bar chart/.test(text)) return "bar";
+  if (/\btable\b|tabular/.test(text)) return "table";
+  return null;
+}
+function displayFor(unit, amount) { return unit === "percent" ? formatPercent(amount) : unit === "money" ? formatAed(amount) : unit === "ratio" ? (Math.abs(amount) < 10 ? amount.toFixed(2) : formatRatio(amount)) : unit === "change" ? formatSignedPercent(amount) : unit === "points" ? formatPoints(amount) : formatCount(amount); }
+function buildSeries(parsed, result) {
+  if (!result.series) return null;
+  const requested = chartRequested(parsed.rawText || "");
+  return {...result.series, chart: requested || result.series.chart};
+}
+
+// ---------- AI fallback (Claude through the artifact's sample capability) ----------
+let sampleFunction = null;
+window.claude?.use?.("sample").then((resolved) => { sampleFunction = resolved; }).catch(() => {});
+function snapshotCsv() {
+  const columns = ["institutionCode", "academicYear", "termName", "enrolledStudents", "femaleStudents", "maleStudents", "nationalStudents", "newStudents", "enrolledWithScholarship", "scholarshipRecords", "scholarshipAmount", "applicants", "acceptances", "applicantsEnrolled", "graduates", "leavers", "dismissed", "withdrew", "leaveOfAbsence", "transfers", "facultyFullTime", "facultyPartTime", "programs", "internships"];
+  return columns.join(",") + "\n" + TERM_ROWS.map((row) => columns.map((column) => row[column] ?? "").join(",")).join("\n");
+}
+const AI_RULES = () => `You are Ask Atlas, the data assistant of a higher-education council (a portfolio demo with fictional data). You answer the council's executive committee in plain language. Use ONLY the figures below, which describe Fall and Spring 2025-26 for four fictional universities. Never invent figures. If the data cannot answer, say so plainly and name what it can answer.
+Universities: ${ALL_CODES.map((code) => code + " = " + INSTITUTIONS[code].name).join("; ")}. No other institutions are in the data.
+Rules: one row per university and term. Graduates and students who left are counted in the term they graduated or left (some are 2024-25 terms). Ridgecrest sent no enrolment, scholarship or full admissions files, so it has no student counts. Westvale's Spring 2025-26 applicants and acceptances repeat its Fall numbers; do not add them. Westvale reports the full-year scholarship value in each term. Students per faculty member = enrolledStudents / (facultyFullTime + facultyPartTime) in the same term. Leavers = dismissed + withdrew.
+Universities' own reported figures: ${ALL_CODES.map((code) => `${code}: ${INSTITUTION_FACTS[code].reportedRatio} students per faculty member and ${INSTITUTION_FACTS[code].reportedDropoutPercent}% dropout (${INSTITUTION_FACTS[code].reportedYear}); ${INSTITUTION_FACTS[code].yearly["2025-26"].publications} publications and ${INSTITUTION_FACTS[code].yearly["2025-26"].research} research projects in 2025-26`).join("; ")}.
+Write for senior executives: plain language only. Never mention databases, SQL, tables, columns, files, codes or field names.
+Reply with ONLY one JSON object: {"headline": "one or two plain sentences, wrap the key figure in **double asterisks**", "figures": [{"label": "...", "value": "...", "sub": "..."}] (0-3 items), "table": {"columns": ["..."], "rows": [["..."]]} or null, "steps": ["how it was worked out, 1-3 short plain items"], "notes": ["caveats, 0-2 items"], "chart": {"title": "...", "unit": "count|percent|money", "items": [{"label": "...", "value": number}]} or null (give chart data whenever the answer compares 2+ universities or terms; percent values as fractions 0-1)}
+Figures (CSV):
+${snapshotCsv()}`;
+
+async function answerWithAi(question, chat, abortController) {
+  const turns = [{role: "user", content: AI_RULES()}];
+  for (const turn of chat.turns.slice(-6)) {
+    turns.push({role: "user", content: turn.question});
+    if (turn.result?.headline) turns.push({role: "assistant", content: JSON.stringify({headline: turn.result.headline})});
+  }
+  turns.push({role: "user", content: question});
+  const reply = await sampleFunction.json(turns, {cache: false, signal: abortController.signal});
+  const safeList = (value) => Array.isArray(value) ? value.map(String) : [];
+  return {
+    source: "ai",
+    headline: String(reply?.headline || "I couldn't work that out from the data available."),
+    figures: Array.isArray(reply?.figures) ? reply.figures.slice(0, 3).map((figure) => ({label: String(figure?.label ?? ""), value: String(figure?.value ?? ""), sub: String(figure?.sub ?? "")})) : [],
+    table: reply?.table && Array.isArray(reply.table.columns) && Array.isArray(reply.table.rows) ? {columns: reply.table.columns.map(String), rows: reply.table.rows.slice(0, 20).map((row) => (Array.isArray(row) ? row : []).map(String))} : null,
+    series: reply?.chart && Array.isArray(reply.chart.items) && reply.chart.items.length > 1 ? {title: String(reply.chart.title || "Chart"), unit: ["count", "percent", "money"].includes(reply.chart.unit) ? reply.chart.unit : "count", chart: chartRequested(question.toLowerCase()) || "bar", items: reply.chart.items.slice(0, 15).map((item) => ({label: String(item?.label ?? ""), amount: Number(item?.value), highlight: false})).filter((item) => isFinite(item.amount))} : null,
+    steps: safeList(reply?.steps), notes: safeList(reply?.notes), sql: "", sources: []
+  };
+}
+
+// ---------- chat state ----------
+let chats = [];
+try { chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); if (!Array.isArray(chats)) chats = []; } catch (error) { chats = []; }
+let activeChat = null, busy = false, currentAbort = null;
+const saveChats = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 30))); } catch (error) {} };
+
+const columnElement = document.getElementById("col"), scrollElement = document.getElementById("scroll");
+const questionInput = document.getElementById("q"), sendButton = document.getElementById("send"), formElement = document.getElementById("form");
+const appElement = document.getElementById("app");
+
+
+function renderHistory() {
+  const historyElement = document.getElementById("hist");
+  if (!historyElement) return;
+  historyElement.innerHTML = chats.length
+    ? chats.map((chat) => `<li><button type="button" data-id="${escapeHtml(chat.id)}" class="${activeChat && chat.id === activeChat.id ? "on" : ""}" title="${escapeHtml(chat.title)}">${escapeHtml(chat.title)}</button></li>`).join("")
+    : '<li class="none">Your questions will appear here.</li>';
+}
+document.getElementById("hist")?.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-id]"); if (!button || busy) return;
+  activeChat = chats.find((chat) => chat.id === button.dataset.id) || null;
+  renderConversation(); renderHistory(); appElement.classList.remove("open");
+});
+
+const mainElement = document.getElementById("main"), pillsElement = document.getElementById("pills");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const AVATAR = '<div class="av"><svg viewBox="0 0 64 44"><use href="#dome"/></svg></div>';
+const pillHtml = (text, icon) => `<button class="pill" type="button" data-fill="${escapeHtml(text.question || text)}">${icon ? `<svg viewBox="0 0 24 24">${ICONS[icon]}</svg>` : ""}${escapeHtml(text.label || text)}</button>`;
+
+function renderWelcome() {
+  mainElement.classList.add("fresh");
+  columnElement.innerHTML = `<section class="hello">
+    <img src="${document.getElementById("logo").getAttribute("src")}" alt="">
+    <h2>What would you like to know?</h2>
+    <p>Pick a starter or type your own question about Westvale, Ridgecrest, Seabright Maritime Academy or Lakemont. All data is fictional.</p>
+  </section>`;
+  pillsElement.innerHTML = STARTERS.map((starter) => pillHtml(starter, starter.icon)).join("") +
+    `<div class="cover">Fall and Spring 2025-26 submissions from ${ALL_CODES.length} universities <button class="info" type="button" data-text="${escapeHtml(`Covers ${ALL_CODES.map((code) => INSTITUTIONS[code].name).join(", ")}. ${institutionsWithoutEnrolment.map((code) => INSTITUTIONS[code].name).join(", ")} sent no enrolment files, so its student numbers aren't available.`)}">i</button></div>`;
+  pillsElement.hidden = false;
+}
+
+function followUpsFor(parsed, result) {
+  if (!parsed.metricKey) return STARTERS.map((starter) => starter.question).slice(0, 3);
+  if (parsed.pair) return [result.series && parsed.institutionCodes.length === 1 ? "Show it by term" : null, "Compare across all universities", "How did it change compared to last year?"].filter(Boolean);
+  const code = parsed.institutionCodes.length === 1 ? parsed.institutionCodes[0] : null;
+  const short = code ? INSTITUTIONS[code].short : null;
+  const metric = METRICS[parsed.metricKey];
+  const related = {
+    enrolled: short ? `What is the faculty to student ratio at ${short}?` : "What is the faculty to student ratio at each university?",
+    ratio: short ? `How many faculty members does ${short} have?` : "How many students are enrolled at each university?",
+    faculty: short ? `What is the faculty to student ratio at ${short}?` : "What is the faculty to student ratio at each university?",
+    scholarship: short ? `What is the total scholarship value at ${short}?` : "What is the total scholarship value at each university?",
+    scholarshipAmount: short ? `What percentage of ${short} students have scholarships?` : "What percentage of students have scholarships at each university?",
+    graduates: short ? `How many students left ${short} in 2025-26?` : "How many students left each university in 2025-26?",
+    leavers: short ? `How many students graduated from ${short} in 2025-26?` : "Which university has the most graduates?",
+    applicants: short ? `What is the acceptance rate at ${short}?` : "What is the acceptance rate at each university?",
+    accepted: short ? `How many accepted applicants enrolled at ${short}?` : "How many new students joined each university?"
+  }[parsed.metricKey] || (short ? `How many students are enrolled at ${short}?` : "How many students are enrolled at each university?");
+  if (parsed.mode === "rank") {
+    const leader = result.series?.items?.find((item) => item.highlight && !item.missing);
+    const leaderCode = leader && ALL_CODES.find((candidate) => INSTITUTIONS[candidate].short === leader.label);
+    return [leaderCode ? `Show ${metric.label.replace(/^[A-Z]/, (letter) => letter.toLowerCase())} by term for ${INSTITUTIONS[leaderCode].name}` : null, related, metric.kind === "census" ? "How did it change from Fall to Spring?" : null].filter(Boolean).slice(0, 3);
+  }
+  if (parsed.mode === "trend") return ["Compare across all universities", related];
+  return [result.series ? "Show it by term" : null, "Compare across all universities", related].filter(Boolean);
+}
+
+const traceHtml = (steps, liveIndex) => `<ul class="trace">${steps.map((step, index) => `<li><span class="tick ${liveIndex == null || index < liveIndex ? "done" : "spin"}"></span><span><b>${escapeHtml(step.title)}</b>${step.detail ? `<em>${escapeHtml(step.detail)}</em>` : ""}</span></li>`).join("")}</ul>`;
+
+const CHART_ICONS = {
+  bar: '<path d="M4 6h10M4 12h16M4 18h7"/>',
+  column: '<path d="M6 20V11M12 20V4M18 20v-7"/>',
+  line: '<path d="M3 17l6-6 4 4 8-8"/>',
+  donut: '<circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 5"/>',
+  table: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 10v9"/>'
+};
+const CHART_NAMES = {bar: "Bar chart", column: "Column chart", line: "Line chart", donut: "Donut chart", table: "Table"};
+const SLICE_COLOURS = ["#2f507d", "#c9a358", "#6f8db5", "#8a7448", "#a9bedb", "#e0cc9c", "#4b6d9b", "#b59a67", "#1f3a5f", "#d8b878", "#8ea7c9"];
+
+function chartBody(series, chartType, turnIndex) {
+  const present = series.items.filter((item) => !item.missing && item.amount != null && isFinite(item.amount));
+  const maximum = Math.max(...present.map((item) => Math.abs(item.amount)), 0) || 1;
+  const show = (amount) => displayFor(series.unit, amount);
+  if (chartType === "table") {
+    const total = !["percent", "ratio", "change", "points"].includes(series.unit) && present.length > 1 ? `<tr><td><b>Total</b></td><td><b>${escapeHtml(show(present.reduce((sum, item) => sum + item.amount, 0)))}</b></td></tr>` : "";
+    return `<div class="tbl"><table><thead><tr><th>${escapeHtml(/\d{4}-\d\d$/.test(series.items[0]?.label || "") ? "Term" : "University")}</th><th>Value</th></tr></thead><tbody>${series.items.map((item) => `<tr><td>${escapeHtml(item.label)}${item.note ? ` <span style="color:var(--muted)">· ${escapeHtml(item.note)}</span>` : ""}</td><td>${item.missing ? "no data" : escapeHtml(show(item.amount))}</td></tr>`).join("")}${total}</tbody></table></div>`;
+  }
+  if (chartType === "column") {
+    return `<div class="cbox">${present.map((item) => `<div class="cbar${item.highlight ? " last" : ""}" title="${escapeHtml(item.note || item.label)}"><b>${escapeHtml(show(item.amount))}</b><div style="height:${Math.max(2, Math.abs(item.amount) / maximum * 100).toFixed(1)}%;${item.amount < 0 ? "background:var(--down)" : ""}"></div><span>${escapeHtml(item.label)}</span></div>`).join("")}</div>`;
+  }
+  if (chartType === "line") return `<div class="linefig" data-line="${turnIndex}"></div>`;
+  if (chartType === "donut" && !["percent", "ratio"].includes(series.unit)) {
+    const total = present.reduce((sum, item) => sum + item.amount, 0) || 1;
+    const radius = 70, circumference = 2 * Math.PI * radius;
+    let offset = 0;
+    const slices = present.map((item, index) => {
+      const length = item.amount / total * circumference;
+      const slice = `<circle cx="90" cy="90" r="${radius}" fill="none" stroke="${SLICE_COLOURS[index % SLICE_COLOURS.length]}" stroke-width="30" stroke-dasharray="${length.toFixed(2)} ${(circumference - length).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 90 90)"><title>${escapeHtml(item.label)}: ${escapeHtml(show(item.amount))}</title></circle>`;
+      offset += length; return slice;
+    }).join("");
+    return `<div class="donut"><svg viewBox="0 0 180 180" role="img" aria-label="${escapeHtml(series.title)}">${slices}<text class="tot" x="90" y="92" text-anchor="middle">${escapeHtml(show(total))}</text><text class="totl" x="90" y="110" text-anchor="middle">total</text></svg>
+      <ul class="legend">${present.map((item, index) => `<li><i style="background:${SLICE_COLOURS[index % SLICE_COLOURS.length]}"></i><span>${escapeHtml(item.label)}</span><b>${escapeHtml(show(item.amount))}</b><em>${formatPercent(item.amount / total)}</em></li>`).join("")}</ul></div>`;
+  }
+  return series.items.map((item) => `<div class="bar${item.highlight ? " hi" : ""}${item.missing ? " miss" : ""}"><span class="lab" title="${escapeHtml(item.label)}">${escapeHtml(item.label)}</span><span class="trk"><div style="width:${item.missing ? 0 : Math.max(1.5, Math.abs(item.amount) / maximum * 100).toFixed(1)}%;${item.amount < 0 ? "background:var(--down)" : ""}"></div></span><span class="val">${item.missing ? "no data" : escapeHtml(show(item.amount))}</span></div>`).join("");
+}
+
+function renderChart(series, chartType, turnIndex) {
+  const type = CHART_TYPES.includes(chartType) ? ((chartType === "donut" && ["percent", "ratio", "change", "points"].includes(series.unit)) || (chartType === "line" && ["change", "points"].includes(series.unit)) ? "bar" : chartType) : "bar";
+  const buttons = CHART_TYPES.map((name) => {
+    const disabled = (name === "donut" && ["percent", "ratio", "change", "points"].includes(series.unit)) || (name === "line" && ["change", "points"].includes(series.unit));
+    return `<button type="button" data-chart="${name}" data-turn="${turnIndex}" class="${name === type ? "on" : ""}" ${disabled ? "disabled" : ""} title="${disabled ? "Donut needs parts of a total, not rates" : CHART_NAMES[name]}" aria-label="${CHART_NAMES[name]}" aria-pressed="${name === type}"><svg viewBox="0 0 24 24">${CHART_ICONS[name]}</svg></button>`;
+  }).join("");
+  return `<div class="chart" data-chartbox="${turnIndex}"><div class="charthead"><h4>${escapeHtml(series.title)}</h4><div class="seg" role="group" aria-label="Chart type">${buttons}</div><div class="seg"><button type="button" data-copydata="${turnIndex}" title="Copy data as CSV" aria-label="Copy data as CSV"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div></div>${chartBody(series, type, turnIndex)}</div>`;
+}
+
+const lineObserver = new ResizeObserver((entries) => entries.forEach((entry) => drawLine(entry.target)));
+function drawLine(element) {
+  const turn = activeChat?.turns[+element.dataset.line]; const series = turn?.result?.series; if (!series) return;
+  const points = series.items.filter((item) => !item.missing && item.amount != null && isFinite(item.amount));
+  const width = element.clientWidth, height = element.clientHeight; if (!width || !points.length) return;
+  const margin = {left: 52, right: 18, top: 26, bottom: 30};
+  const rawMaximum = Math.max(...points.map((point) => point.amount)) || 1;
+  const roughStep = rawMaximum / 4, magnitude = 10 ** Math.floor(Math.log10(roughStep)), fraction = roughStep / magnitude;
+  const tickStep = (fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 2.5 ? 2.5 : fraction <= 5 ? 5 : 10) * magnitude;
+  const maximum = Math.ceil(rawMaximum * 1.08 / tickStep) * tickStep;
+  const ticks = []; for (let tick = 0; tick <= maximum + tickStep / 2; tick += tickStep) ticks.push(tick);
+  const innerPadding = 30;
+  const xAt = (index) => margin.left + innerPadding + (points.length === 1 ? (width - margin.left - margin.right - 2 * innerPadding) / 2 : index * (width - margin.left - margin.right - 2 * innerPadding) / (points.length - 1));
+  const yAt = (amount) => height - margin.bottom - amount / maximum * (height - margin.top - margin.bottom);
+  const show = (amount) => displayFor(series.unit, amount);
+  const gridLines = ticks.map((amount) => { const y = yAt(amount); return `<line x1="${margin.left}" x2="${width - margin.right}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${margin.left - 8}" y="${y + 4}" text-anchor="end">${escapeHtml(series.unit === "percent" ? formatPercent(amount, 0) : displayFor(series.unit, amount))}</text>`; }).join("");
+  const path = points.map((point, index) => `${index ? "L" : "M"}${xAt(index).toFixed(1)},${yAt(point.amount).toFixed(1)}`).join(" ");
+  const area = `${path} L${xAt(points.length - 1).toFixed(1)},${height - margin.bottom} L${xAt(0).toFixed(1)},${height - margin.bottom} Z`;
+  const skipLabels = width < 460 && points.length > 6;
+  const marks = points.map((point, index) => `<circle cx="${xAt(index)}" cy="${yAt(point.amount)}" r="${point.highlight ? 5 : 3.5}" fill="${point.highlight ? "#c9a358" : "var(--navy)"}" stroke="var(--card)" stroke-width="2"><title>${escapeHtml(point.label)}: ${escapeHtml(show(point.amount))}</title></circle>` +
+    ((points.length <= 8 || point.highlight || index === points.length - 1) ? `<text class="v" x="${xAt(index)}" y="${yAt(point.amount) - 10}" text-anchor="middle">${escapeHtml(show(point.amount))}</text>` : "") +
+    ((!skipLabels || index % 2 === 0 || index === points.length - 1) ? `<text x="${xAt(index)}" y="${height - 8}" text-anchor="middle">${escapeHtml(point.label.length > 14 ? point.label.slice(0, 13) + "…" : point.label)}</text>` : "")).join("");
+  element.innerHTML = `<svg role="img" aria-label="${escapeHtml(series.title)}">${gridLines}<path d="${area}" fill="var(--navy)" opacity=".08"/><path d="${path}" fill="none" stroke="var(--navy)" stroke-width="2.5" stroke-linejoin="round"/>${marks}</svg>`;
+}
+function drawLineCharts() { columnElement.querySelectorAll(".linefig").forEach((element) => { lineObserver.observe(element); drawLine(element); }); }
+
+function renderResult(turn, turnIndex, isLast) {
+  const result = turn.result;
+  const figures = result.figures?.length ? `<div class="figs">${result.figures.map((figure) => `<div class="fig"><small>${escapeHtml(figure.label)}</small><strong class="${figure.trend === "up" ? "up" : figure.trend === "down" ? "down" : ""}">${escapeHtml(figure.value)}</strong>${figure.sub ? `<span>${escapeHtml(figure.sub)}</span>` : ""}</div>`).join("")}</div>` : "";
+  const bars = result.bars ? `<div class="bars"><h4>${escapeHtml(result.bars.title)}</h4>${result.bars.items.map((item) => `<div class="bar${item.highlight ? " hi" : ""}${item.missing ? " miss" : ""}"><span class="lab" title="${escapeHtml(item.label)}">${escapeHtml(item.label)}</span><span class="trk"><div style="width:${Math.max(item.missing ? 0 : 1.5, item.ratio * 100).toFixed(1)}%"></div></span><span class="val">${escapeHtml(item.value)}</span></div>`).join("")}</div>` : "";
+  const columns = result.columns ? `<div class="cols"><h4>${escapeHtml(result.columns.title)}</h4><div class="cbox">${result.columns.items.map((item, index) => `<div class="cbar${index === result.columns.items.length - 1 ? " last" : ""}" title="${escapeHtml(item.sub)}"><b>${escapeHtml(item.value)}</b><div style="height:${Math.max(2, item.ratio * 100).toFixed(1)}%"></div><span>${escapeHtml(item.label)}</span></div>`).join("")}</div></div>` : "";
+  const table = result.table && result.table.columns.length ? `<div class="tbl"><table><thead><tr>${result.table.columns.map((column) => `<th>${escapeHtml(column)}</th>`).join("")}</tr></thead><tbody>${result.table.rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
+  const notes = result.notes?.length ? `<ul class="notes">${result.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul>` : "";
+  const how = result.steps?.length ? `<details class="how"><summary>How this was calculated</summary>${result.steps?.length ? `<ol>${result.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` : ""}</details>` : "";
+  const tag = result.source === "ai" ? '<i class="ai">AI answer</i> · check before quoting' : `<i>Sample data</i> · fictional, ${QUERIED_ON}`;
+  const thought = turn.trace?.length ? `<details class="thought"><summary>Thought for ${turn.seconds || 1}s</summary>${traceHtml(turn.trace)}</details>` : "";
+  const follow = isLast && turn.followUps?.length ? `<div class="follow">${turn.followUps.map((text) => pillHtml(text)).join("")}</div>` : "";
+  return `<div class="msg bot">${AVATAR}<div class="answer">
+    ${thought}<div class="tag">${tag}</div>
+    <p class="head">${richText(result.headline)}</p>${figures}${result.series ? renderChart(result.series, turn.chartType || result.series.chart, turnIndex) : ""}${bars}${columns}${table}${notes}${how}
+    <div class="acts">
+      <button type="button" data-act="copy" data-turn="${turnIndex}" aria-label="Copy answer" title="Copy answer"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+      <button type="button" data-act="up" data-turn="${turnIndex}" aria-label="Good answer" title="Good answer"><svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg></button>
+      <button type="button" data-act="down" data-turn="${turnIndex}" aria-label="Wrong answer" title="Wrong answer"><svg viewBox="0 0 24 24"><path d="M7 13V4H4v9zM7 13l4 7c1.5 0 2.5-1 2.2-2.6L12.6 14H19a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 17.8 4H7"/></svg></button>
+    </div>${follow}</div></div>`;
+}
+
+function renderConversation() {
+  if (!activeChat || !activeChat.turns.length) { renderWelcome(); return; }
+  mainElement.classList.remove("fresh");
+  pillsElement.hidden = true; pillsElement.innerHTML = "";
+  const lastIndex = activeChat.turns.length - 1;
+  columnElement.innerHTML = activeChat.turns.map((turn, index) => `<div class="msg user" data-anchor="${index}"><div>${escapeHtml(turn.question)}</div></div>` + (turn.result ? renderResult(turn, index, index === lastIndex) : "")).join("");
+  activeChat.turns.forEach((turn, index) => {
+    if (turn.feedback) columnElement.querySelector(`[data-act="${turn.feedback}"][data-turn="${index}"]`)?.classList.add("on");
+  });
+  drawLineCharts();
+  scrollElement.scrollTop = scrollElement.scrollHeight;
+}
+
+function fillQuestion(text, pill) {
+  questionInput.value = text;
+  resizeInput();
+  document.querySelectorAll(".pill.picked").forEach((element) => element.classList.remove("picked"));
+  pill?.classList.add("picked");
+  questionInput.focus();
+  questionInput.setSelectionRange(text.length, text.length);
+}
+document.addEventListener("click", (event) => {
+  const pill = event.target.closest(".pill[data-fill]");
+  if (pill && !busy) fillQuestion(pill.dataset.fill, pill);
+});
+
+columnElement.addEventListener("click", async (event) => {
+  const chartButton = event.target.closest("[data-chart]");
+  if (chartButton && activeChat && !chartButton.disabled) {
+    const turnIndex = +chartButton.dataset.turn, turn = activeChat.turns[turnIndex];
+    if (!turn?.result?.series) return;
+    turn.chartType = chartButton.dataset.chart; saveChats();
+    columnElement.querySelector(`[data-chartbox="${turnIndex}"]`).outerHTML = renderChart(turn.result.series, turn.chartType, turnIndex);
+    drawLineCharts(); return;
+  }
+  const copyData = event.target.closest("[data-copydata]");
+  if (copyData && activeChat) {
+    const series = activeChat.turns[+copyData.dataset.copydata]?.result?.series; if (!series) return;
+    const csv = "label,value\n" + series.items.map((item) => `"${item.label.replace(/"/g, '""')}",${item.missing ? "" : ["percent", "change", "points"].includes(series.unit) ? (item.amount * 100).toFixed(2) : series.unit === "ratio" ? item.amount.toFixed(2) : Math.round(item.amount * 100) / 100}`).join("\n");
+    try { await navigator.clipboard.writeText(csv); copyData.classList.add("on"); setTimeout(() => copyData.classList.remove("on"), 1200); } catch (error) {}
+    return;
+  }
+  const action = event.target.closest("[data-act]");
+  if (!action || !activeChat) return;
+  const turn = activeChat.turns[+action.dataset.turn]; if (!turn) return;
+  if (action.dataset.act === "copy") {
+    const plain = turn.result.headline.replace(/\*\*/g, "") + (turn.result.figures?.length ? "\n" + turn.result.figures.map((figure) => `${figure.label}: ${figure.value}${figure.sub ? " (" + figure.sub + ")" : ""}`).join("\n") : "") + `\nSource: Atlas demo, fictional sample data`;
+    try { await navigator.clipboard.writeText(plain); action.classList.add("on"); setTimeout(() => action.classList.remove("on"), 1200); } catch (error) {}
+    return;
+  }
+  turn.feedback = turn.feedback === action.dataset.act ? null : action.dataset.act;
+  saveChats(); renderConversation();
+});
+
+const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, prefersReducedMotion ? Math.min(milliseconds, 120) : milliseconds));
+
+async function revealLatestAnswer() {
+  const answers = columnElement.querySelectorAll(".msg.bot .answer");
+  const answer = answers[answers.length - 1]; if (!answer) return;
+  const headElement = answer.querySelector(".head");
+  const laterParts = [...answer.children].filter((child) => child !== headElement && !child.matches(".thought,.tag"));
+  if (prefersReducedMotion) return;
+  laterParts.forEach((part) => { part.style.visibility = "hidden"; });
+  const headline = activeChat.turns[activeChat.turns.length - 1].result.headline;
+  const words = headline.split(" ");
+  for (let count = 1; count <= words.length; count++) {
+    let partial = words.slice(0, count).join(" ");
+    if ((partial.match(/\*\*/g) || []).length % 2) partial += "**";
+    headElement.innerHTML = richText(partial);
+    if (count % 3 === 0) scrollElement.scrollTop = scrollElement.scrollHeight;
+    await pause(28);
+  }
+  for (const part of laterParts) { part.style.visibility = ""; part.classList.add("reveal"); await pause(90); }
+  scrollElement.scrollTop = scrollElement.scrollHeight;
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (!question || busy) return;
+  busy = true; sendButton.disabled = true;
+  if (!activeChat) { activeChat = {id: "c" + Date.now(), title: question.length > 52 ? question.slice(0, 50) + "…" : question, turns: []}; chats.unshift(activeChat); }
+  const previousContext = activeChat.turns.map((turn) => turn.context).filter(Boolean).pop() || null;
+  const turn = {question, result: null, context: null, trace: [], seconds: 0, followUps: [], askedAt: Date.now()};
+  activeChat.turns.push(turn);
+  renderConversation(); renderHistory();
+  const startedAt = performance.now();
+  const thinking = document.createElement("div");
+  thinking.className = "msg bot";
+  thinking.innerHTML = `${AVATAR}<div class="think-wrap"><div class="think"><span class="dots"><i></i><i></i><i></i></span><span>Thinking</span></div><div class="steps"></div></div>`;
+  columnElement.appendChild(thinking);
+  const stepsElement = thinking.querySelector(".steps");
+  const showStep = async (step, milliseconds) => {
+    turn.trace.push(step);
+    stepsElement.innerHTML = traceHtml(turn.trace, turn.trace.length - 1);
+    scrollElement.scrollTop = scrollElement.scrollHeight;
+    await pause(milliseconds);
+  };
+  const parsed = parseQuestion(question, previousContext);
+  try {
+    if (parsed) {
+      const metric = parsed.metric || METRICS[parsed.metricKey];
+      const result = answerQuestion(parsed);
+      const scopeText = parsed.institutionCodes.length ? parsed.institutionCodes.map((code) => INSTITUTIONS[code].name).join(", ") : "all four universities";
+      if (!metric) {
+        await showStep({title: "Understanding the question", detail: parsed.mode === "otherInstitution" ? "Checking which universities are in the data" : "Checking whether the submissions cover this"}, 600);
+      } else {
+        await showStep({title: "Understanding the question", detail: `${scopeText} · ${metric.label.toLowerCase()} · ${parsed.academicYear || (parsed.termWord ? parsed.termWord + " term" : "latest term with data")} · ${MODE_LABELS[parsed.mode]}`}, 700);
+        await showStep({title: "Finding the figures", detail: parsed.mode === "rank" ? "Looking across the four universities" : parsed.mode === "trend" ? "Looking at each term" : "Looking up the university's submissions"}, 650);
+        await showStep({title: "Checking which terms are available", detail: QUERIED_ON}, 650);
+        await showStep({title: "Calculating the answer", detail: (result.steps || []).find((step) => /=|Compared|Took|Added|Used|Listed/.test(step)) || "Checking coverage and caveats"}, 550);
+      }
+      turn.result = result;
+      turn.context = {metricKey: parsed.metricKey, pair: parsed.pair || null, institutionCodes: parsed.institutionCodes, mode: parsed.mode, wantsShare: parsed.wantsShare, wantsYear: parsed.wantsYear};
+      turn.followUps = followUpsFor(parsed, result);
+    } else if (sampleFunction) {
+      await showStep({title: "Understanding the question", detail: "Not one of the standard question types"}, 500);
+      turn.trace.push({title: "Working it out with AI", detail: "Using totals only, no individual student records"});
+      stepsElement.innerHTML = traceHtml(turn.trace, turn.trace.length - 1);
+      currentAbort = new AbortController();
+      turn.result = await answerWithAi(question, {turns: activeChat.turns.slice(0, -1)}, currentAbort);
+      turn.followUps = STARTERS.map((starter) => starter.question).slice(0, 2);
+    } else {
+      await showStep({title: "Understanding the question", detail: "Not one of the standard question types"}, 500);
+      turn.result = {source: "data", headline: `I can answer questions about ${COVERED_TOPICS}, for one university, a comparison across the four universities, a change between terms, or term by term.`, figures: [], notes: [], steps: [], sql: "", sources: []};
+      turn.followUps = STARTERS.map((starter) => starter.question);
+    }
+  } catch (error) {
+    const code = error && error.code;
+    console.error(error);
+    turn.result = {source: sampleFunction || code ? "ai" : "data", headline: code === "not_granted" || code === "sampling_disabled" ? "AI answers are switched off for this page, so I can only answer the standard question types." : code === "rate_limited" ? "Too many AI questions just now. Please try again in a minute." : "I couldn't answer that one. Try naming a university, a measure and a year.", figures: [], notes: [], steps: [], sql: "", sources: []};
+    turn.followUps = STARTERS.map((starter) => starter.question);
+    if (code === "not_granted" || code === "sampling_disabled") sampleFunction = null;
+  }
+  turn.seconds = Math.max(1, Math.round((performance.now() - startedAt) / 1000));
+  saveChats(); currentAbort = null;
+  renderConversation(); renderHistory();
+  await revealLatestAnswer();
+  busy = false;
+  sendButton.disabled = !questionInput.value.trim();
+  questionInput.focus({preventScroll: true});
+}
+
+const submitQuestion = () => { if (busy) return; const value = questionInput.value; if (!value.trim()) return; questionInput.value = ""; resizeInput(); ask(value); };
+formElement.addEventListener("submit", (event) => { event.preventDefault(); submitQuestion(); });
+sendButton.addEventListener("click", submitQuestion);
+const resizeInput = () => { questionInput.style.height = "auto"; questionInput.style.height = Math.min(questionInput.scrollHeight, 180) + "px"; sendButton.disabled = busy || !questionInput.value.trim(); };
+questionInput.addEventListener("input", resizeInput);
+questionInput.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); submitQuestion(); } });
+document.getElementById("newchat").addEventListener("click", () => { if (busy) return; activeChat = null; renderConversation(); renderHistory(); appElement.classList.remove("open"); questionInput.focus(); });
+
+// ---------- search history popup ----------
+const historyModal = document.getElementById("historyModal"), historySearch = document.getElementById("historySearch");
+const historyResults = document.getElementById("historyResults"), historyCount = document.getElementById("historyCount"), historyClear = document.getElementById("historyClear");
+let historySelection = 0, lastFocus = null, clearArmed = false;
+const plainText = (value) => String(value || "").replace(/\*\*/g, "");
+function highlight(text, terms) {
+  let html = escapeHtml(text);
+  for (const term of terms) html = html.replace(new RegExp("(" + escapeHtml(term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"), "<mark>$1</mark>");
+  return html;
+}
+function dayBucket(timestamp) {
+  const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+  const difference = (startOfToday - new Date(timestamp).setHours(0, 0, 0, 0)) / 86400000;
+  return difference <= 0 ? "Today" : difference === 1 ? "Yesterday" : difference < 7 ? "Previous 7 days" : "Older";
+}
+function renderHistorySearch() {
+  const terms = historySearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const entries = [];
+  chats.forEach((chat) => chat.turns.forEach((turn, turnIndex) => {
+    if (!turn.result) return;
+    const answer = plainText(turn.result.headline);
+    const haystack = (turn.question + " " + answer).toLowerCase();
+    if (terms.every((term) => haystack.includes(term))) entries.push({chat, turn, turnIndex, answer, time: turn.askedAt || +chat.id.slice(1) || Date.now()});
+  }));
+  entries.sort((first, second) => second.time - first.time);
+  const total = chats.reduce((sum, chat) => sum + chat.turns.filter((turn) => turn.result).length, 0);
+  historyCount.textContent = terms.length ? `${entries.length} of ${total} questions` : `${total} question${total === 1 ? "" : "s"}`;
+  historyClear.hidden = !total;
+  historySelection = Math.min(historySelection, Math.max(0, entries.length - 1));
+  if (!entries.length) { historyResults.innerHTML = `<div class="hempty">${total ? "No questions match “" + escapeHtml(historySearch.value.trim()) + "”." : "No questions yet. Ask something and it will appear here."}</div>`; return; }
+  let currentBucket = "", html = "";
+  entries.forEach((entry, index) => {
+    const bucket = dayBucket(entry.time);
+    if (bucket !== currentBucket) { html += `<div class="hgroup">${bucket}</div>`; currentBucket = bucket; }
+    const when = new Date(entry.time);
+    const timeText = bucket === "Today" || bucket === "Yesterday" ? when.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) : when.toLocaleDateString([], {day: "numeric", month: "short"});
+    html += `<button type="button" class="hitem${index === historySelection ? " sel" : ""}" data-chat="${escapeHtml(entry.chat.id)}" data-turn="${entry.turnIndex}"><b>${highlight(entry.turn.question, terms)}</b><time>${escapeHtml(timeText)}</time><span>${highlight(entry.answer, terms)}</span></button>`;
+  });
+  historyResults.innerHTML = html;
+}
+function openHistory() {
+  if (busy) return;
+  lastFocus = document.activeElement; clearArmed = false; historyClear.textContent = "Clear history";
+  historySearch.value = ""; historySelection = 0;
+  renderHistorySearch(); historyModal.hidden = false; appElement.classList.remove("open");
+  historySearch.focus();
+}
+function closeHistory() { historyModal.hidden = true; lastFocus?.focus?.({preventScroll: true}); }
+function openHistoryEntry(chatId, turnIndex) {
+  activeChat = chats.find((chat) => chat.id === chatId) || null;
+  closeHistory(); renderConversation(); renderHistory();
+  const anchor = columnElement.querySelector(`[data-anchor="${turnIndex}"]`);
+  if (anchor) scrollElement.scrollTop = anchor.offsetTop - 16;
+}
+document.getElementById("historyTop").addEventListener("click", openHistory);
+document.getElementById("historyClose").addEventListener("click", closeHistory);
+historyModal.addEventListener("click", (event) => { if (event.target === historyModal) closeHistory(); });
+historySearch.addEventListener("input", () => { historySelection = 0; renderHistorySearch(); });
+historyResults.addEventListener("click", (event) => { const item = event.target.closest(".hitem"); if (item) openHistoryEntry(item.dataset.chat, +item.dataset.turn); });
+historyClear.addEventListener("click", () => {
+  if (!clearArmed) { clearArmed = true; historyClear.textContent = "Click again to delete all chats"; return; }
+  chats = []; activeChat = null; saveChats(); renderConversation(); renderHistory(); closeHistory();
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); historyModal.hidden ? openHistory() : closeHistory(); return; }
+  if (historyModal.hidden) return;
+  const items = [...historyResults.querySelectorAll(".hitem")];
+  if (event.key === "Escape") { event.preventDefault(); closeHistory(); }
+  else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault(); if (!items.length) return;
+    historySelection = (historySelection + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items.forEach((item, index) => item.classList.toggle("sel", index === historySelection));
+    items[historySelection].scrollIntoView({block: "nearest"});
+  } else if (event.key === "Enter" && document.activeElement === historySearch && items[historySelection]) {
+    event.preventDefault(); openHistoryEntry(items[historySelection].dataset.chat, +items[historySelection].dataset.turn);
+  }
+});
+
+// ---------- info tooltips ----------
+const TIPS = {};
+const tipElement = document.getElementById("tip");
+function showTip(target) {
+  const text = target.dataset.text || TIPS[target.dataset.tip]; if (!text) return;
+  tipElement.textContent = text; tipElement.hidden = false;
+  const box = target.getBoundingClientRect(), tipBox = tipElement.getBoundingClientRect();
+  const left = Math.min(Math.max(8, box.left + box.width / 2 - tipBox.width / 2), window.innerWidth - tipBox.width - 8);
+  const top = box.bottom + 8 + tipBox.height > window.innerHeight ? box.top - tipBox.height - 8 : box.bottom + 8;
+  tipElement.style.left = left + "px"; tipElement.style.top = Math.max(8, top) + "px";
+}
+document.addEventListener("mouseover", (event) => { const target = event.target.closest(".info"); if (target) showTip(target); });
+document.addEventListener("mouseout", (event) => { if (event.target.closest(".info")) tipElement.hidden = true; });
+document.addEventListener("focusin", (event) => { const target = event.target.closest(".info"); if (target) showTip(target); });
+document.addEventListener("focusout", (event) => { if (event.target.closest(".info")) tipElement.hidden = true; });
+document.addEventListener("click", (event) => { const target = event.target.closest(".info"); if (target) showTip(target); else tipElement.hidden = true; });
+
+renderConversation(); renderHistory();
+}
+</script>
+
+</body></html>
